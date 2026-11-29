@@ -4,14 +4,37 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mgpa1.ui.theme.MGPA1Theme
+import practice.wk03.MockScreen
+
+
+/*
+ * The four bottom tabs. An enum keeps the list in one place — add a tab here
+ * and the navigation bar updates itself.
+ */
+enum class Tab(val label: String, @DrawableRes val icon: Int) {
+    PAGE1("Page 1", R.drawable.ic_home),
+    PAGE2("Page 2", R.drawable.ic_email),
+    PAGE3("Page 3", R.drawable.ic_list),
+    PAGE4("Page 4", R.drawable.ic_star)
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,29 +42,50 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MGPA1Theme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                AppScaffold()
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
 @Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    MGPA1Theme {
-        Greeting("Android")
+fun AppScaffold() {
+    // rememberSaveable, not remember: the selected tab must survive a rotation.
+    var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                Tab.entries.forEach { tab ->
+                    NavigationBarItem(
+                        selected = selectedTab == tab,
+                        onClick = { selectedTab = tab },
+                        icon = {
+                            // Icon() tints the image with the theme colour,
+                            // which is what gives you selected / unselected
+                            // states for free. Use Image() instead if you
+                            // want the picture's own colours.
+                            Icon(
+                                painter = painterResource(tab.icon),
+                                contentDescription = tab.label
+                            )
+                        },
+                        label = { Text(tab.label) }
+                    )
+                }
+            }
+        }
+    ) { padding ->
+        // Use the padding Scaffold gives you, or your content hides behind
+        // the navigation bar.
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            when (selectedTab) {
+                Tab.PAGE1 -> MockScreen()
+                Tab.PAGE2 -> MockScreen()
+                Tab.PAGE3 -> MockScreen()
+                Tab.PAGE4 -> MockScreen()
+            }
+        }
     }
 }
