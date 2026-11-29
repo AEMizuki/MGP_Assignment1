@@ -22,8 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.mgpa1.ui.theme.MGPA1Theme
-import practice.wk03.MockScreen
-
+import com.example.mgpa1.ui.pages.AppBrowserPage // Page 1
+import com.example.mgpa1.ui.pages.AppCollectionPage // Page 2
+import com.example.mgpa1.ui.pages.AccountPage // Page 3
+import com.example.mgpa1.ui.pages.WishlistPage // Page 4
 
 /*
  * The four bottom tabs. An enum keeps the list in one place — add a tab here
@@ -41,7 +43,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MGPA1Theme {
+            MGPA1Theme (darkTheme = true){
                 AppScaffold()
             }
         }
@@ -81,10 +83,10 @@ fun AppScaffold() {
         // the navigation bar.
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (selectedTab) {
-                Tab.PAGE1 -> MockScreen()
-                Tab.PAGE2 -> MockScreen()
-                Tab.PAGE3 -> MockScreen()
-                Tab.PAGE4 -> MockScreen()
+                Tab.PAGE1 -> AppBrowserPage()
+                Tab.PAGE2 -> AppCollectionPage()
+                Tab.PAGE3 -> AccountPage()
+                Tab.PAGE4 -> WishlistPage()
             }
         }
     }

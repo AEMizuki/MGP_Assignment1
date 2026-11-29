@@ -1,4 +1,4 @@
-package practice.wk03
+package com.example.mgpa1.ui.pages
 
 import android.R
 import android.icu.text.CaseMap
@@ -17,6 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// This file is mainly a reference file to refer back to as we create our own pages
 @Composable
 fun MockScreen(modifier: Modifier = Modifier) {
     Column(
