@@ -44,13 +44,18 @@ fun AppBrowserPage(modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(24.dp))
 
-        // Featured Game header
+        // Featured Game Section
         FeaturedGamesSection()
 
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height(24.dp))
 
-        // Popular Games header
+        // Popular Games Section
         PopularGamesSection()
+
+        Spacer(Modifier.height(12.dp))
+
+        // Recently Added Section
+        RecentlyAddedSection()
     }
 }
 
@@ -65,10 +70,9 @@ private fun FeaturedGamesSection() {
 
         Spacer(Modifier.height(8.dp))
 
-        GameDisplay(type = "Featured",
-                    title = "Phigros",
-                    genre = "Rhythm",
-                    rating = 7.8
+        FeaturedGameDisplay(title = "Phigros",
+                            genre = "Rhythm",
+                            rating = 9.9
         )
     }
 }
@@ -82,8 +86,6 @@ private fun PopularGamesSection() {
         )
         HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
 
-        Spacer(Modifier.height(8.dp))
-
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 GameDisplay(title = "Minecraft",
@@ -93,14 +95,14 @@ private fun PopularGamesSection() {
             }
             item {
                 GameDisplay(title = "Roblox",
-                    genre = "Sandbox",
-                    rating = 8.5
+                            genre = "Sandbox",
+                            rating = 8.5
                 )
             }
             item {
                 GameDisplay(title = "AstroDX",
-                    genre = "Rhythm",
-                    rating = 7.4
+                            genre = "Rhythm",
+                            rating = 7.4
                 )
             }
         }
@@ -108,7 +110,58 @@ private fun PopularGamesSection() {
 }
 
 @Composable
-fun GameDisplay(type: String = "Standard", title: String, genre: String, rating: Double, modifier: Modifier = Modifier) {
+fun RecentlyAddedSection() {
+    Text(text = "Recently Added",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold
+    )
+    HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
+
+    Spacer(Modifier.height(8.dp))
+
+    RecentGamesDisplay(title = "Genshin",
+                       genre = "Action RPG",
+                       rating = 5.0);
+
+    RecentGamesDisplay(title = "Wuthering Waves",
+                       genre = "Action RPG",
+                       rating = 9.4);
+
+    RecentGamesDisplay(title = "Arknights: Endfield",
+                       genre = "Action RPG",
+                       rating = 9.0);
+}
+
+@Composable
+fun FeaturedGameDisplay(title: String, genre: String, rating: Double, modifier: Modifier = Modifier) {
+    Box(modifier = Modifier.fillMaxWidth()
+                           .height(180.dp)
+                           .background(color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                       shape = RoundedCornerShape(size = 12.dp))
+    ) {
+        Column(modifier = Modifier.align(Alignment.BottomStart)
+                                  .padding(8.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.surface,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.height(4.dp))
+
+            Text(
+                text = "$genre  |  $rating",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.surface
+            )
+        }
+    }
+}
+
+@Composable
+fun GameDisplay(title: String, genre: String, rating: Double, modifier: Modifier = Modifier) {
     Column(modifier = modifier.width(150.dp)
                               .background(color = MaterialTheme.colorScheme.surface,
                                           shape = RoundedCornerShape(size = 12.dp))
@@ -151,14 +204,48 @@ fun GameDisplay(type: String = "Standard", title: String, genre: String, rating:
         Spacer(Modifier.height(4.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Rating Icon to be inserted in here
-
-            Spacer(Modifier.width(4.dp))
-
-            Text(text = rating.toString(),
+            Text(text = "$rating",
                  style = MaterialTheme.typography.bodySmall
             )
         }
+    }
+}
+
+@Composable
+fun RecentGamesDisplay(title: String, genre: String, rating: Double, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth()
+        .height(60.dp)
+        .background(color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(size = 12.dp))
+        .padding(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(modifier = Modifier.size(70.dp)
+                               .background(color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                           shape = RoundedCornerShape(size = 8.dp))
+        ) {
+            // Game Icon to be inserted here
+        }
+
+        Spacer(Modifier.width(12.dp))
+
+        Column(modifier = Modifier.weight(1f),
+               verticalArrangement = Arrangement.Center
+        ) {
+            Text(text = title,
+                 style = MaterialTheme.typography.titleSmall,
+                 fontWeight = FontWeight.Bold
+            )
+
+            Text(text = genre,
+                 style = MaterialTheme.typography.bodySmall,
+                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        Text(text = "$rating",
+             style = MaterialTheme.typography.bodyMedium
+        )
     }
 }
 
