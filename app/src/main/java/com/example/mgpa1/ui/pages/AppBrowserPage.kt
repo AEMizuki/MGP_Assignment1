@@ -12,11 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.ui.unit.*
 
 @Composable
 fun AppBrowserPage(modifier: Modifier = Modifier) {
@@ -91,6 +91,18 @@ private fun PopularGamesSection() {
                             rating = 9.7
                 )
             }
+            item {
+                GameDisplay(title = "Roblox",
+                    genre = "Sandbox",
+                    rating = 8.5
+                )
+            }
+            item {
+                GameDisplay(title = "AstroDX",
+                    genre = "Rhythm",
+                    rating = 7.4
+                )
+            }
         }
     }
 }
@@ -112,6 +124,17 @@ fun GameDisplay(type: String = "Standard", title: String, genre: String, rating:
             contentAlignment = Alignment.Center
         ) {
             // Game Icon to be inserted in here
+
+            Button(onClick = {},
+                   modifier = Modifier.align(Alignment.BottomEnd)
+                                      .padding(8.dp)
+                                      .height(24.dp),
+                   contentPadding = PaddingValues(horizontal = 10.dp,
+                                                  vertical = 0.dp),
+                   shape = CircleShape
+            ) {
+                Text(text = "Save", fontSize = 12.sp)
+            }
         }
 
         Spacer(Modifier.height(8.dp))
@@ -129,6 +152,7 @@ fun GameDisplay(type: String = "Standard", title: String, genre: String, rating:
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Rating Icon to be inserted in here
+
             Spacer(Modifier.width(4.dp))
 
             Text(text = rating.toString(),
