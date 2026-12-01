@@ -3,7 +3,7 @@ package com.example.mgpa1.ui.pages
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,9 +13,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.*
+import androidx.compose.runtime.saveable.*
+
+enum class AccountPageTab (val label: String){
+    PROFILE(label = "Profile"),
+    PREFERENCES(label = "Preferences"),
+    APPLICATION(label = "Application")
+}
 
 @Composable
 fun AccountPage(modifier: Modifier = Modifier) {
+    var selectedTab by rememberSaveable { mutableStateOf(AccountPageTab.PROFILE) }
+    var username by rememberSaveable { mutableStateOf("My Username") }
+
     Column(
         modifier
             .fillMaxSize()
@@ -40,36 +50,118 @@ fun AccountPage(modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(24.dp))
 
-        // Account Profile
-        Text("Profile",
-            style = MaterialTheme.typography.titleMedium
+        // Account Main Page Content
+        NavigationSection(username = username,
+                          selectedTab = selectedTab,
+                          onTabSelected = { selectedTab = it }
         )
-        HorizontalDivider(modifier = Modifier.width(60.dp), thickness = 2.dp)
 
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height(18.dp))
 
-        // Account Preferences
-        Text("Preferences",
-            style = MaterialTheme.typography.titleMedium
-        )
-        HorizontalDivider(modifier = Modifier.width(96.dp), thickness = 2.dp)
-
-        Spacer(Modifier.height(48.dp))
-
-        // About Application
-        Text("Application",
-            style = MaterialTheme.typography.titleMedium
-        )
-        HorizontalDivider(modifier = Modifier.width(96.dp), thickness = 2.dp)
+        when (selectedTab) {
+            AccountPageTab.PROFILE -> ProfileSection(username = username,
+                                                     onUsernameSave = { username = it })
+            AccountPageTab.PREFERENCES -> PreferencesSection()
+            AccountPageTab.APPLICATION -> ApplicationSection()
+        }
     }
 }
 
 @Composable
-private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.headlineSmall)
-        Text(label, style = MaterialTheme.typography.bodySmall)
+fun NavigationSection(username: String, selectedTab: AccountPageTab, onTabSelected: (AccountPageTab) -> Unit) {
+    Box (modifier = Modifier.fillMaxWidth()
+                            .background(color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        shape = RoundedCornerShape(size = 12.dp))
+    ) {
+        Column (modifier = Modifier.padding(top = 12.dp)
+        ) {
+            Row (modifier = Modifier.padding(horizontal = 12.dp),
+                 verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(Modifier.size(36.dp)
+                            .clip(CircleShape)
+                            .background(color = MaterialTheme.colorScheme.surfaceVariant))
+
+                Spacer(Modifier.width(8.dp))
+
+                Text(text = username,
+                     color = MaterialTheme.colorScheme.surface,
+                     style = MaterialTheme.typography.titleSmall,
+                     fontWeight = FontWeight.Bold)
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            PrimaryTabRow(modifier = Modifier.clip(shape = RoundedCornerShape(size = 12.dp)),
+                          selectedTabIndex = selectedTab.ordinal
+            ) {
+                AccountPageTab.entries.forEach { tab ->
+                    Tab(selected = selectedTab == tab,
+                        onClick = { onTabSelected(tab) },
+                        text = {
+                            Text(
+                                when (tab) {
+                                    AccountPageTab.PROFILE -> "Profile"
+                                    AccountPageTab.PREFERENCES -> "Preferences"
+                                    AccountPageTab.APPLICATION -> "Application"
+                                }
+                            )
+                        }
+                    )
+                }
+            }
+        }
     }
+}
+
+@Composable
+fun ProfileSection(username: String, onUsernameSave: (String) -> Unit) {
+    var editedUsername by rememberSaveable(username) { mutableStateOf(username) }
+
+    Column {
+        Text(
+            text = "Edit My Profile",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        HorizontalDivider(modifier = Modifier.width(120.dp), thickness = 2.dp)
+
+        Spacer(Modifier.height(12.dp))
+
+        TextField(modifier = Modifier.fillMaxWidth(),
+                  value = editedUsername,
+                  onValueChange = { editedUsername = it },
+                  label = { Text("Username") },
+                  singleLine = true
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Button(onClick = { onUsernameSave(editedUsername.trim()) },
+               enabled = editedUsername.isNotBlank(),
+               modifier = Modifier.align(Alignment.End)
+        ) {
+            Text(text = "Save Changes")
+        }
+    }
+}
+
+@Composable
+fun PreferencesSection() {
+    Text(text = "Theme",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold
+    )
+    HorizontalDivider(modifier = Modifier.width(60.dp), thickness = 2.dp)
+}
+
+@Composable
+fun ApplicationSection() {
+    Text(text = "About This Application",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold
+    )
+    HorizontalDivider(modifier = Modifier.width(180.dp), thickness = 2.dp)
 }
 
 @Preview(showBackground = true)

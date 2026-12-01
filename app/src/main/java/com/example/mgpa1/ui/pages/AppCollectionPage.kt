@@ -59,7 +59,7 @@ fun AppCollectionPage(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(12.dp))
 
         // App Collection List
-        SavedGamesSection()
+        OwnedGamesSection()
     }
 }
 
@@ -75,13 +75,16 @@ fun CurrentProgressSection() {
 
         LazyRow (horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                ProgressStat(value = 6, label = "Completed")
+                ProgressStat(value = 2, label = "Completed")
             }
             item {
-                ProgressStat(value = 4, label = "Ongoing")
+                ProgressStat(value = 2, label = "Ongoing")
             }
             item {
-                ProgressStat(value = 2, label = "Starting")
+                ProgressStat(value = 4, label = "Owned")
+            }
+            item {
+                ProgressStat(value = 4, label = "Wishlist")
             }
         }
     }
@@ -137,9 +140,9 @@ fun OngoingGamesSection() {
 }
 
 @Composable
-fun SavedGamesSection() {
+fun OwnedGamesSection() {
     Column {
-        Text("Saved Games",
+        Text("Owned Games",
             style = MaterialTheme.typography.titleMedium
         )
         HorizontalDivider(modifier = Modifier.width(108.dp), thickness = 2.dp)
