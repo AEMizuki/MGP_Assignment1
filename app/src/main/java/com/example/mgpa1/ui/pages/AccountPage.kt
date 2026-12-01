@@ -137,11 +137,24 @@ fun ProfileSection(username: String, onUsernameSave: (String) -> Unit) {
 
         Spacer(Modifier.height(8.dp))
 
-        Button(onClick = { onUsernameSave(editedUsername.trim()) },
-               enabled = editedUsername.isNotBlank(),
-               modifier = Modifier.align(Alignment.End)
-        ) {
-            Text(text = "Save Changes")
+        Row {
+            if (editedUsername.isBlank()) {
+                Text(
+                    text = "Field is empty!",
+                    color = MaterialTheme.colorScheme.error
+                )
+            } else {
+                Text("")
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            Button(
+                onClick = { onUsernameSave(editedUsername.trim()) },
+                enabled = editedUsername.isNotBlank()
+            ) {
+                Text(text = "Save Changes")
+            }
         }
     }
 }
