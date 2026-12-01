@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.*
 import androidx.compose.runtime.saveable.*
 import androidx.activity.compose.BackHandler
-
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mgpa1.ui.viewmodel.AccountPageTab
 import com.example.mgpa1.ui.viewmodel.AccountViewModel
 
@@ -182,5 +182,5 @@ fun ApplicationSection() {
 @Preview(showBackground = true)
 @Composable
 private fun Page3Preview() {
-    MaterialTheme { AccountPage(viewModel = AccountViewModel()) }
+    MaterialTheme { AccountPage(viewModel = viewModel()) }
 }
