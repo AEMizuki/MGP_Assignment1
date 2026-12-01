@@ -145,4 +145,4 @@ object CollectionGames {
     val all = completed + ongoing + owned
 
     fun byId(id: String?): Game? = all.firstOrNull { it.id == id }
-}
+} /* BIG todo: add ownership so that it doesn't look like you have to buy the game from the owned page lol */
