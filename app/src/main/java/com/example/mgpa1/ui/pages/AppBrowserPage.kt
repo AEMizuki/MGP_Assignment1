@@ -112,8 +112,8 @@ private fun PopularGamesSection() {
 @Composable
 fun RecentlyAddedSection() {
     Text(text = "Recently Added",
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold
+         style = MaterialTheme.typography.titleMedium,
+         fontWeight = FontWeight.Bold
     )
     HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
 
@@ -121,15 +121,15 @@ fun RecentlyAddedSection() {
 
     RecentGamesDisplay(title = "Genshin",
                        genre = "Action RPG",
-                       rating = 5.0);
+                       rating = 5.0)
 
     RecentGamesDisplay(title = "Wuthering Waves",
                        genre = "Action RPG",
-                       rating = 9.4);
+                       rating = 9.4)
 
     RecentGamesDisplay(title = "Arknights: Endfield",
                        genre = "Action RPG",
-                       rating = 9.0);
+                       rating = 9.0)
 }
 
 @Composable
@@ -152,7 +152,7 @@ fun FeaturedGameDisplay(title: String, genre: String, rating: Double, modifier: 
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = "$genre  |  $rating",
+                text = "$genre  |  ★  $rating",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.surface
             )
@@ -204,7 +204,7 @@ fun GameDisplay(title: String, genre: String, rating: Double, modifier: Modifier
         Spacer(Modifier.height(4.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "$rating",
+            Text(text = "★  $rating",
                  style = MaterialTheme.typography.bodySmall
             )
         }
@@ -243,7 +243,7 @@ fun RecentGamesDisplay(title: String, genre: String, rating: Double, modifier: M
             )
         }
 
-        Text(text = "$rating",
+        Text(text = "★  $rating",
              style = MaterialTheme.typography.bodyMedium
         )
     }
