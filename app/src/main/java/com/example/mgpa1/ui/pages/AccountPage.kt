@@ -101,13 +101,7 @@ fun NavigationSection(username: String, selectedTab: AccountPageTab, onTabSelect
                     Tab(selected = selectedTab == tab,
                         onClick = { onTabSelected(tab) },
                         text = {
-                            Text(
-                                when (tab) {
-                                    AccountPageTab.PROFILE -> "Profile"
-                                    AccountPageTab.PREFERENCES -> "Preferences"
-                                    AccountPageTab.APPLICATION -> "Application"
-                                }
-                            )
+                            Text(tab.label)
                         }
                     )
                 }
@@ -145,14 +139,12 @@ fun ProfileSection(username: String, onUsernameSave: (String) -> Unit) {
                     text = "Field is empty!",
                     color = MaterialTheme.colorScheme.error
                 )
-            } else {
-                Text("")
             }
 
             Spacer(Modifier.weight(1f))
 
             Button(
-                onClick = { onUsernameSave(editedUsername.trim()) },
+                onClick = { onUsernameSave(editedUsername) },
                 enabled = editedUsername.isNotBlank()
             ) {
                 Text(text = "Save Changes")
