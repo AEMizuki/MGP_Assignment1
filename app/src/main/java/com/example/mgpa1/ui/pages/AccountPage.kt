@@ -162,6 +162,14 @@ fun ApplicationSection() {
         fontWeight = FontWeight.Bold
     )
     HorizontalDivider(modifier = Modifier.width(180.dp), thickness = 2.dp)
+
+    Spacer(Modifier.height(8.dp))
+
+    Text(text = "This Games Browser Application was developed by " +
+                "Ang Zhi En and Ethan Pang from NYP GDT25 and is merely a Beta " +
+                "version. Feel free to contact us if there are any issues " +
+                "that you encountered while using our app"
+    )
 }
 
 @Preview(showBackground = true)
