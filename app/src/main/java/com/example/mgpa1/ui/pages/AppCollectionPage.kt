@@ -1,23 +1,52 @@
 package com.example.mgpa1.ui.pages
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.mgpa1.model.CollectionGames
+import com.example.mgpa1.model.Game
 
 @Composable
 fun AppCollectionPage(modifier: Modifier = Modifier) {
+    var selectedGameId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedGame = CollectionGames.byId(selectedGameId)
+
+    BackHandler(enabled = selectedGame != null) {
+        selectedGameId = null
+    }
+
+    if (selectedGame != null) {
+        GameDetailPage(
+            game = selectedGame,
+            onBack = { selectedGameId = null },
+            onAddToLibrary = { /* TODO: Connect to to library viewmodel */ },
+            onAddToWishlist = { /* TODO: Connect 2 wishlist as well*/ },
+            modifier = modifier
+        )
+    } else {
+        AppCollectionList(
+            onGameClick = { game -> selectedGameId = game.id },
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+private fun AppCollectionList(
+    onGameClick: (Game) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier
             .fillMaxSize()
@@ -49,17 +78,17 @@ fun AppCollectionPage(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(24.dp))
 
         // App Collection Completed List
-        CompletedGamesSection()
+        CompletedGamesSection(onGameClick = onGameClick)
 
         Spacer(Modifier.height(12.dp))
 
         // App Collection Ongoing List
-        OngoingGamesSection()
+        OngoingGamesSection(onGameClick = onGameClick)
 
         Spacer(Modifier.height(12.dp))
 
         // App Collection List
-        OwnedGamesSection()
+        OwnedGamesSection(onGameClick = onGameClick)
     }
 }
 
@@ -75,13 +104,13 @@ fun CurrentProgressSection() {
 
         LazyRow (horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
-                ProgressStat(value = 2, label = "Completed")
+                ProgressStat(value = CollectionGames.completed.size, label = "Completed")
             }
             item {
-                ProgressStat(value = 2, label = "Ongoing")
+                ProgressStat(value = CollectionGames.ongoing.size, label = "Ongoing")
             }
             item {
-                ProgressStat(value = 4, label = "Owned")
+                ProgressStat(value = CollectionGames.owned.size, label = "Owned")
             }
             item {
                 ProgressStat(value = 4, label = "Wishlist")
@@ -91,7 +120,7 @@ fun CurrentProgressSection() {
 }
 
 @Composable
-fun CompletedGamesSection() {
+fun CompletedGamesSection(onGameClick: (Game) -> Unit) {
     Column {
         Text("Completed Games",
             style = MaterialTheme.typography.titleMedium
@@ -99,23 +128,17 @@ fun CompletedGamesSection() {
         HorizontalDivider(modifier = Modifier.width(144.dp), thickness = 2.dp)
 
         LazyRow (horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
-                GameDisplay(title = "Hollow Knight",
-                            genre = "2D Platformer",
-                            rating = 8.4
-                )
-            }
-            item {
-                GameDisplay(title = "Celeste",
-                            genre = "2D Platformer",
-                            rating = 6.8
+            items(CollectionGames.completed) { game ->
+                GameDisplay(game = game,
+                    onClick = { onGameClick(game) }
                 )
             }
         }
     }
 }
+
 @Composable
-fun OngoingGamesSection() {
+fun OngoingGamesSection(onGameClick: (Game) -> Unit) {
     Column {
         Text("Ongoing Games",
             style = MaterialTheme.typography.titleMedium
@@ -123,16 +146,9 @@ fun OngoingGamesSection() {
         HorizontalDivider(modifier = Modifier.width(120.dp), thickness = 2.dp)
 
         LazyRow (horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
-                GameDisplay(title = "Geometry Dash",
-                            genre = "Rhythm",
-                            rating = 7.4
-                )
-            }
-            item {
-                GameDisplay(title = "Arcaea",
-                            genre = "Rhythm",
-                            rating = 8.6
+            items(CollectionGames.ongoing) { game ->
+                GameDisplay(game = game,
+                    onClick = { onGameClick(game) }
                 )
             }
         }
@@ -140,7 +156,7 @@ fun OngoingGamesSection() {
 }
 
 @Composable
-fun OwnedGamesSection() {
+fun OwnedGamesSection(onGameClick: (Game) -> Unit) {
     Column {
         Text("Owned Games",
             style = MaterialTheme.typography.titleMedium
@@ -148,16 +164,9 @@ fun OwnedGamesSection() {
         HorizontalDivider(modifier = Modifier.width(108.dp), thickness = 2.dp)
 
         LazyRow (horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
-                GameDisplay(title = "Silver Palace",
-                            genre = "Action RPG",
-                            rating = 5.0
-                )
-            }
-            item {
-                GameDisplay(title = "Arknights",
-                            genre = "Idle TD",
-                            rating = 7.0
+            items(CollectionGames.owned) { game ->
+                GameDisplay(game = game,
+                    onClick = { onGameClick(game) }
                 )
             }
         }
@@ -167,9 +176,9 @@ fun OwnedGamesSection() {
 @Composable
 private fun ProgressStat(value: Int, label: String, modifier: Modifier = Modifier) {
     Column(modifier = Modifier.width(100.dp)
-                              .background(color = MaterialTheme.colorScheme.surface,
-                                          shape = RoundedCornerShape(size = 12.dp)),
-           horizontalAlignment = Alignment.CenterHorizontally
+        .background(color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(size = 12.dp)),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
             modifier = Modifier.fillMaxWidth()

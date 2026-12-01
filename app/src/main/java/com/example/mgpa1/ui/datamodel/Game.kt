@@ -82,3 +82,67 @@ object SampleGames {
 
     fun byId(id: String?): Game? = all.firstOrNull { it.id == id }
 }
+
+object CollectionGames {
+    val hollowKnight = Game(
+        id = "hollow_knight",
+        title = "Hollow Knight",
+        genre = "2D Platformer",
+        rating = 8.4,
+        price = "$14.99",
+        description = "A challenging 2D action-adventure through a vast, ruined kingdom of insects and heroes."
+    )
+
+    val celeste = Game(
+        id = "celeste",
+        title = "Celeste",
+        genre = "2D Platformer",
+        rating = 6.8,
+        price = "$19.99",
+        description = "Help Madeline survive her inner demons on her journey to the top of Celeste Mountain."
+    )
+
+    val geometryDash = Game(
+        id = "geometry_dash",
+        title = "Geometry Dash",
+        genre = "Rhythm",
+        rating = 7.4,
+        price = "$1.99",
+        description = "Jump and fly your way through danger in this rhythm-based action platformer."
+    )
+
+    val arcaea = Game(
+        id = "arcaea",
+        title = "Arcaea",
+        genre = "Rhythm",
+        rating = 8.6,
+        price = "Free",
+        description = "A new dimension of rhythm game where you touch, hold, and slide through musical arcs."
+    )
+
+    val silverPalace = Game(
+        id = "silver_palace",
+        title = "Silver Palace",
+        genre = "Action RPG",
+        rating = 5.0,
+        price = "Free",
+        description = "An action RPG set in a Victorian-inspired metropolis filled with mystery and combat."
+    )
+
+    val arknights = Game(
+        id = "arknights",
+        title = "Arknights",
+        genre = "Idle TD",
+        rating = 7.0,
+        price = "Free",
+        description = "A tactical tower defense game where you deploy operators to defend against waves of enemies."
+    )
+
+    val completed = listOf(hollowKnight, celeste)
+    val ongoing = listOf(geometryDash, arcaea)
+    val owned = listOf(silverPalace, arknights)
+
+    val all = completed + ongoing + owned
+
+    fun byId(id: String?): Game? = all.firstOrNull { it.id == id }
+}
