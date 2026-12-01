@@ -27,6 +27,9 @@ import com.example.mgpa1.ui.pages.AppCollectionPage // Page 2
 import com.example.mgpa1.ui.pages.AccountPage // Page 3
 import com.example.mgpa1.ui.pages.WishlistPage // Page 4
 import androidx.activity.compose.BackHandler
+import com.example.mgpa1.ui.viewmodel.AccountViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+
 
 /*
  * The four bottom tabs. An enum keeps the list in one place — add a tab here
@@ -56,6 +59,7 @@ class MainActivity : ComponentActivity() {
 fun AppScaffold() {
     // rememberSaveable, not remember: the selected tab must survive a rotation.
     var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
+    val accountViewModel: AccountViewModel = viewModel()
 
     BackHandler(enabled = selectedTab != Tab.PAGE1) {
         selectedTab = Tab.PAGE1
@@ -91,7 +95,7 @@ fun AppScaffold() {
                 Tab.PAGE1 -> AppBrowserPage()
                 Tab.PAGE2 -> AppCollectionPage()
                 Tab.PAGE3 -> WishlistPage()
-                Tab.PAGE4 -> AccountPage()
+                Tab.PAGE4 -> AccountPage(viewModel = accountViewModel)
             }
         }
     }

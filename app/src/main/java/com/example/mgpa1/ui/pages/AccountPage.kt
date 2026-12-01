@@ -16,19 +16,16 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.runtime.saveable.*
 import androidx.activity.compose.BackHandler
 
-enum class AccountPageTab (val label: String){
-    PROFILE(label = "Profile"),
-    PREFERENCES(label = "Preferences"),
-    APPLICATION(label = "Application")
-}
+import com.example.mgpa1.ui.viewmodel.AccountPageTab
+import com.example.mgpa1.ui.viewmodel.AccountViewModel
 
 @Composable
-fun AccountPage(modifier: Modifier = Modifier) {
-    var selectedTab by rememberSaveable { mutableStateOf(AccountPageTab.PROFILE) }
-    var username by rememberSaveable { mutableStateOf("My Username") }
+fun AccountPage(viewModel: AccountViewModel, modifier: Modifier = Modifier) {
+    val username = viewModel.username
+    val selectedTab = viewModel.selectedTab
 
     BackHandler(enabled = selectedTab != AccountPageTab.PROFILE) {
-        selectedTab = AccountPageTab.PROFILE
+        viewModel.selectTab(AccountPageTab.PROFILE)
     }
     
     Column(
@@ -58,14 +55,14 @@ fun AccountPage(modifier: Modifier = Modifier) {
         // Account Main Page Content
         NavigationSection(username = username,
                           selectedTab = selectedTab,
-                          onTabSelected = { selectedTab = it }
+                          onTabSelected = { viewModel.selectTab(it) }
         )
 
         Spacer(Modifier.height(18.dp))
 
         when (selectedTab) {
             AccountPageTab.PROFILE -> ProfileSection(username = username,
-                                                     onUsernameSave = { username = it })
+                                                     onUsernameSave = { viewModel.updateUsername(it) })
             AccountPageTab.PREFERENCES -> PreferencesSection()
             AccountPageTab.APPLICATION -> ApplicationSection()
         }
@@ -193,5 +190,5 @@ fun ApplicationSection() {
 @Preview(showBackground = true)
 @Composable
 private fun Page3Preview() {
-    MaterialTheme { AccountPage() }
+    MaterialTheme { AccountPage(viewModel = AccountViewModel()) }
 }
