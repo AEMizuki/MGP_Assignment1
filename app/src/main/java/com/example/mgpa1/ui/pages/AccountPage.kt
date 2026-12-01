@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.*
 import androidx.compose.runtime.saveable.*
+import androidx.activity.compose.BackHandler
 
 enum class AccountPageTab (val label: String){
     PROFILE(label = "Profile"),
@@ -26,6 +27,10 @@ fun AccountPage(modifier: Modifier = Modifier) {
     var selectedTab by rememberSaveable { mutableStateOf(AccountPageTab.PROFILE) }
     var username by rememberSaveable { mutableStateOf("My Username") }
 
+    BackHandler(enabled = selectedTab != AccountPageTab.PROFILE) {
+        selectedTab = AccountPageTab.PROFILE
+    }
+    
     Column(
         modifier
             .fillMaxSize()

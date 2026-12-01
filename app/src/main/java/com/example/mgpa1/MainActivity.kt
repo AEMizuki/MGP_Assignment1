@@ -26,16 +26,17 @@ import com.example.mgpa1.ui.pages.AppBrowserPage // Page 1
 import com.example.mgpa1.ui.pages.AppCollectionPage // Page 2
 import com.example.mgpa1.ui.pages.AccountPage // Page 3
 import com.example.mgpa1.ui.pages.WishlistPage // Page 4
+import androidx.activity.compose.BackHandler
 
 /*
  * The four bottom tabs. An enum keeps the list in one place — add a tab here
  * and the navigation bar updates itself.
  */
 enum class Tab(val label: String, @DrawableRes val icon: Int) {
-    PAGE1("Page 1", R.drawable.ic_home),
-    PAGE2("Page 2", R.drawable.ic_email),
-    PAGE3("Page 3", R.drawable.ic_list),
-    PAGE4("Page 4", R.drawable.ic_star)
+    PAGE1("Discover", R.drawable.ic_home),
+    PAGE2("Collection", R.drawable.ic_email),
+    PAGE3("???", R.drawable.ic_list),
+    PAGE4("Account", R.drawable.ic_star)
 }
 
 class MainActivity : ComponentActivity() {
@@ -55,6 +56,10 @@ class MainActivity : ComponentActivity() {
 fun AppScaffold() {
     // rememberSaveable, not remember: the selected tab must survive a rotation.
     var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
+
+    BackHandler(enabled = selectedTab != Tab.PAGE1) {
+        selectedTab = Tab.PAGE1
+    }
 
     Scaffold(
         bottomBar = {
@@ -85,8 +90,8 @@ fun AppScaffold() {
             when (selectedTab) {
                 Tab.PAGE1 -> AppBrowserPage()
                 Tab.PAGE2 -> AppCollectionPage()
-                Tab.PAGE3 -> AccountPage()
-                Tab.PAGE4 -> WishlistPage()
+                Tab.PAGE3 -> WishlistPage()
+                Tab.PAGE4 -> AccountPage()
             }
         }
     }
