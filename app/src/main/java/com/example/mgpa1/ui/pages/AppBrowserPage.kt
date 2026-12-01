@@ -1,25 +1,55 @@
 package com.example.mgpa1.ui.pages
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.font.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.ui.unit.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.mgpa1.model.Game
+import com.example.mgpa1.model.SampleGames
 
 @Composable
 fun AppBrowserPage(modifier: Modifier = Modifier) {
+    var selectedGameId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedGame = SampleGames.byId(selectedGameId)
+
+    BackHandler(enabled = selectedGame != null) {
+        selectedGameId = null
+    }
+
+    if (selectedGame != null) {
+        GameDetailPage(
+            game = selectedGame,
+            onBack = { selectedGameId = null },
+            onAddToLibrary = { /* TODO: Connect to library viewmodel later */ },
+            onAddToWishlist = { /* TODO: Connect to wishlist later when implemented */ },
+            modifier = modifier
+        )
+    } else {
+        AppBrowserList(
+            onGameClick = { game -> selectedGameId = game.id },
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+private fun AppBrowserList(
+    onGameClick: (Game) -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(
         modifier
             .fillMaxSize()
@@ -45,64 +75,52 @@ fun AppBrowserPage(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(24.dp))
 
         // Featured Game Section
-        FeaturedGamesSection()
+        FeaturedGamesSection(onGameClick = onGameClick)
 
         Spacer(Modifier.height(24.dp))
 
         // Popular Games Section
-        PopularGamesSection()
+        PopularGamesSection(onGameClick = onGameClick)
 
         Spacer(Modifier.height(12.dp))
 
         // Recently Added Section
-        RecentlyAddedSection()
+        RecentlyAddedSection(onGameClick = onGameClick)
     }
 }
 
 @Composable
-private fun FeaturedGamesSection() {
+private fun FeaturedGamesSection(onGameClick: (Game) -> Unit) {
     Column {
         Text(text = "Featured Games",
-             style = MaterialTheme.typography.titleMedium,
-             fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
         )
         HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
 
         Spacer(Modifier.height(8.dp))
 
-        FeaturedGameDisplay(title = "Phigros",
-                            genre = "Rhythm",
-                            rating = 9.9
-        )
+        SampleGames.featured.forEach { game ->
+            FeaturedGameDisplay(game = game,
+                onClick = { onGameClick(game) }
+            )
+        }
     }
 }
 
 @Composable
-private fun PopularGamesSection() {
+private fun PopularGamesSection(onGameClick: (Game) -> Unit) {
     Column {
         Text(text = "Popular Games",
-             style = MaterialTheme.typography.titleMedium,
-             fontWeight = FontWeight.Bold
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
         )
         HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            item {
-                GameDisplay(title = "Minecraft",
-                            genre = "Sandbox",
-                            rating = 9.7
-                )
-            }
-            item {
-                GameDisplay(title = "Roblox",
-                            genre = "Sandbox",
-                            rating = 8.5
-                )
-            }
-            item {
-                GameDisplay(title = "AstroDX",
-                            genre = "Rhythm",
-                            rating = 7.4
+            items(SampleGames.popular) { game ->
+                GameDisplay(game = game,
+                    onClick = { onGameClick(game) }
                 )
             }
         }
@@ -110,40 +128,40 @@ private fun PopularGamesSection() {
 }
 
 @Composable
-fun RecentlyAddedSection() {
-    Text(text = "Recently Added",
-         style = MaterialTheme.typography.titleMedium,
-         fontWeight = FontWeight.Bold
-    )
-    HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
+fun RecentlyAddedSection(onGameClick: (Game) -> Unit) {
+    Column {
+        Text(text = "Recently Added",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
 
-    Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(8.dp))
 
-    RecentGamesDisplay(title = "Genshin",
-                       genre = "Action RPG",
-                       rating = 5.0)
+        SampleGames.recent.forEach { game ->
+            RecentGamesDisplay(game = game,
+                onClick = { onGameClick(game) }
+            )
 
-    RecentGamesDisplay(title = "Wuthering Waves",
-                       genre = "Action RPG",
-                       rating = 9.4)
-
-    RecentGamesDisplay(title = "Arknights: Endfield",
-                       genre = "Action RPG",
-                       rating = 9.0)
+            Spacer(Modifier.height(8.dp))
+        }
+    }
 }
 
 @Composable
-fun FeaturedGameDisplay(title: String, genre: String, rating: Double, modifier: Modifier = Modifier) {
-    Box(modifier = Modifier.fillMaxWidth()
-                           .height(180.dp)
-                           .background(color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                       shape = RoundedCornerShape(size = 12.dp))
+fun FeaturedGameDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxWidth()
+        .height(180.dp)
+        .clip(RoundedCornerShape(size = 12.dp))
+        .background(color = MaterialTheme.colorScheme.onSurfaceVariant,
+            shape = RoundedCornerShape(size = 12.dp))
+        .clickable(onClick = onClick)
     ) {
         Column(modifier = Modifier.align(Alignment.BottomStart)
-                                  .padding(8.dp)
+            .padding(8.dp)
         ) {
             Text(
-                text = title,
+                text = game.title,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.surface,
                 fontWeight = FontWeight.Bold
@@ -152,7 +170,7 @@ fun FeaturedGameDisplay(title: String, genre: String, rating: Double, modifier: 
             Spacer(Modifier.height(4.dp))
 
             Text(
-                text = "$genre  |  ★  $rating",
+                text = "${game.genre}  |  ★  ${game.rating}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.surface
             )
@@ -161,11 +179,13 @@ fun FeaturedGameDisplay(title: String, genre: String, rating: Double, modifier: 
 }
 
 @Composable
-fun GameDisplay(title: String, genre: String, rating: Double, modifier: Modifier = Modifier) {
+fun GameDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.width(150.dp)
-                              .background(color = MaterialTheme.colorScheme.surface,
-                                          shape = RoundedCornerShape(size = 12.dp))
-                              .padding(12.dp)
+        .clip(RoundedCornerShape(size = 12.dp))
+        .clickable(onClick = onClick)
+        .background(color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(size = 12.dp))
+        .padding(12.dp)
     ) {
         Box(
             modifier = Modifier.fillMaxWidth()
@@ -177,52 +197,43 @@ fun GameDisplay(title: String, genre: String, rating: Double, modifier: Modifier
             contentAlignment = Alignment.Center
         ) {
             // Game Icon to be inserted in here
-
-            Button(onClick = {},
-                   modifier = Modifier.align(Alignment.BottomEnd)
-                                      .padding(8.dp)
-                                      .height(24.dp),
-                   contentPadding = PaddingValues(horizontal = 10.dp,
-                                                  vertical = 0.dp),
-                   shape = CircleShape
-            ) {
-                Text(text = "Save", fontSize = 12.sp)
-            }
         }
 
         Spacer(Modifier.height(8.dp))
 
-        Text(text = title,
-             style = MaterialTheme.typography.titleSmall,
-             fontWeight = FontWeight.Bold
+        Text(text = game.title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold
         )
-        Text(text = genre,
-             style = MaterialTheme.typography.bodySmall,
-             color = MaterialTheme.colorScheme.onSurfaceVariant
+        Text(text = game.genre,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(Modifier.height(4.dp))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = "★  $rating",
-                 style = MaterialTheme.typography.bodySmall
+            Text(text = "★  ${game.rating}",
+                style = MaterialTheme.typography.bodySmall
             )
         }
     }
 }
 
 @Composable
-fun RecentGamesDisplay(title: String, genre: String, rating: Double, modifier: Modifier = Modifier) {
+fun RecentGamesDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier.fillMaxWidth()
         .height(60.dp)
+        .clip(RoundedCornerShape(size = 12.dp))
+        .clickable(onClick = onClick)
         .background(color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(size = 12.dp))
+            shape = RoundedCornerShape(size = 12.dp))
         .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(modifier = Modifier.size(70.dp)
-                               .background(color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                           shape = RoundedCornerShape(size = 8.dp))
+            .background(color = MaterialTheme.colorScheme.onSurfaceVariant,
+                shape = RoundedCornerShape(size = 8.dp))
         ) {
             // Game Icon to be inserted here
         }
@@ -230,21 +241,21 @@ fun RecentGamesDisplay(title: String, genre: String, rating: Double, modifier: M
         Spacer(Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f),
-               verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center
         ) {
-            Text(text = title,
-                 style = MaterialTheme.typography.titleSmall,
-                 fontWeight = FontWeight.Bold
+            Text(text = game.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
             )
 
-            Text(text = genre,
-                 style = MaterialTheme.typography.bodySmall,
-                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            Text(text = game.genre,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        Text(text = "★  $rating",
-             style = MaterialTheme.typography.bodyMedium
+        Text(text = "★  ${game.rating}",
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }

@@ -1,0 +1,157 @@
+package com.example.mgpa1.ui.pages
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.mgpa1.model.Game
+import com.example.mgpa1.model.SampleGames
+
+@Composable
+fun GameDetailPage(
+    game: Game,
+    onBack: () -> Unit,
+    onAddToLibrary: () -> Unit,
+    onAddToWishlist: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(vertical = 25.dp)
+    ) {
+        TextButton(
+            onClick = onBack,
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            Text("← Back")
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            text = game.title,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        Text(
+            text = "${game.genre}  |  ★  ${game.rating}",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall
+        )
+
+        Spacer(Modifier.height(5.dp))
+        HorizontalDivider(thickness = 4.dp)
+
+        Spacer(Modifier.height(24.dp))
+
+        Button(
+            onClick = onAddToLibrary,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Add to Library - ${game.price}")
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        OutlinedButton(
+            onClick = onAddToWishlist,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Add to Wishlist")
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+        Text(
+            text = "Screenshots",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
+
+        Spacer(Modifier.height(8.dp))
+
+        val images = game.imageUrls.ifEmpty {
+            List(3) { index -> "placeholder_$index" }
+        }
+
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(images) {
+                Box(
+                    modifier = Modifier
+                        .width(220.dp)
+                        .height(124.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Game Image",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+
+        Text(
+            text = "About Game",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            text = game.description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun GameDetailPagePreview() {
+    MaterialTheme {
+        GameDetailPage(
+            game = SampleGames.phigros,
+            onBack = {},
+            onAddToLibrary = {},
+            onAddToWishlist = {}
+        )
+    }
+}
