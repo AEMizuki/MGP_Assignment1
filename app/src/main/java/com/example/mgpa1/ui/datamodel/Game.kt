@@ -1,7 +1,7 @@
-package com.example.mgpa1.model
+package com.example.mgpa1.ui.datamodel
 
 data class Game(
-    val id: String,
+    val id: Int,
     val title: String,
     val genre: String,
     val rating: Double,
@@ -12,7 +12,7 @@ data class Game(
 
 object SampleGames {
     val phigros = Game(
-        id = "phigros",
+        id = 1,
         title = "Phigros",
         genre = "Rhythm",
         rating = 9.9,
@@ -21,7 +21,7 @@ object SampleGames {
     )
 
     val minecraft = Game(
-        id = "minecraft",
+        id = 2,
         title = "Minecraft",
         genre = "Sandbox",
         rating = 9.7,
@@ -30,7 +30,7 @@ object SampleGames {
     )
 
     val roblox = Game(
-        id = "roblox",
+        id = 3,
         title = "Roblox",
         genre = "Sandbox",
         rating = 8.5,
@@ -39,7 +39,7 @@ object SampleGames {
     )
 
     val astrodx = Game(
-        id = "astrodx",
+        id = 4,
         title = "AstroDX",
         genre = "Rhythm",
         rating = 7.4,
@@ -48,7 +48,7 @@ object SampleGames {
     )
 
     val genshin = Game(
-        id = "genshin",
+        id = 5,
         title = "Genshin",
         genre = "Action RPG",
         rating = 5.0,
@@ -57,7 +57,7 @@ object SampleGames {
     )
 
     val wuwa = Game(
-        id = "wuwa",
+        id = 6,
         title = "Wuthering Waves",
         genre = "Action RPG",
         rating = 9.4,
@@ -66,7 +66,7 @@ object SampleGames {
     )
 
     val endfield = Game(
-        id = "endfield",
+        id = 7,
         title = "Arknights: Endfield",
         genre = "Action RPG",
         rating = 9.0,
@@ -80,12 +80,12 @@ object SampleGames {
 
     val all = (featured + popular + recent).distinctBy { it.id }
 
-    fun byId(id: String?): Game? = all.firstOrNull { it.id == id }
+    fun byId(id: Int?): Game? = all.firstOrNull { it.id == id }
 }
 
 object CollectionGames {
     val hollowKnight = Game(
-        id = "hollow_knight",
+        id = 8,
         title = "Hollow Knight",
         genre = "2D Platformer",
         rating = 8.4,
@@ -94,7 +94,7 @@ object CollectionGames {
     )
 
     val celeste = Game(
-        id = "celeste",
+        id = 9,
         title = "Celeste",
         genre = "2D Platformer",
         rating = 6.8,
@@ -103,7 +103,7 @@ object CollectionGames {
     )
 
     val geometryDash = Game(
-        id = "geometry_dash",
+        id = 10,
         title = "Geometry Dash",
         genre = "Rhythm",
         rating = 7.4,
@@ -112,7 +112,7 @@ object CollectionGames {
     )
 
     val arcaea = Game(
-        id = "arcaea",
+        id = 11,
         title = "Arcaea",
         genre = "Rhythm",
         rating = 8.6,
@@ -121,7 +121,7 @@ object CollectionGames {
     )
 
     val silverPalace = Game(
-        id = "silver_palace",
+        id = 12,
         title = "Silver Palace",
         genre = "Action RPG",
         rating = 5.0,
@@ -130,7 +130,7 @@ object CollectionGames {
     )
 
     val arknights = Game(
-        id = "arknights",
+        id = 13,
         title = "Arknights",
         genre = "Idle TD",
         rating = 7.0,
@@ -144,5 +144,5 @@ object CollectionGames {
 
     val all = completed + ongoing + owned
 
-    fun byId(id: String?): Game? = all.firstOrNull { it.id == id }
+    fun byId(id: Int?): Game? = all.firstOrNull { it.id == id }
 }
