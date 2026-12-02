@@ -26,6 +26,7 @@ fun AccountPage(viewModel: AccountViewModel, settingsViewModel: AppSettingsViewM
     val username = viewModel.username
     val selectedTab = viewModel.selectedTab
     val themeMode = settingsViewModel.themeMode
+    val confirmB4Remove = settingsViewModel.confirmB4Remove
 
     BackHandler(enabled = selectedTab != AccountPageTab.PROFILE) {
         viewModel.selectTab(AccountPageTab.PROFILE)
@@ -67,7 +68,9 @@ fun AccountPage(viewModel: AccountViewModel, settingsViewModel: AppSettingsViewM
             AccountPageTab.PROFILE -> ProfileSection(username = username,
                                                      onUsernameSave = { viewModel.updateUsername(it) })
             AccountPageTab.PREFERENCES -> PreferencesSection(themeMode = themeMode,
-                                                             onThemeModeChanged = { settingsViewModel.changeThemeMode(it) })
+                                                             onThemeModeChanged = { settingsViewModel.changeThemeMode(it) },
+                                                             confirmB4Remove = confirmB4Remove,
+                                                             onRemoveConfirmChanged = { settingsViewModel.changeConfirmB4Remove(it) })
             AccountPageTab.APPLICATION -> ApplicationSection()
         }
     }
@@ -158,7 +161,7 @@ fun ProfileSection(username: String, onUsernameSave: (String) -> Unit) {
 }
 
 @Composable
-fun PreferencesSection(themeMode: ThemeMode, onThemeModeChanged: (ThemeMode) -> Unit) {
+fun PreferencesSection(themeMode: ThemeMode, onThemeModeChanged: (ThemeMode) -> Unit, confirmB4Remove: Boolean, onRemoveConfirmChanged: (Boolean) -> Unit) {
     Text(text = "Theme",
          style = MaterialTheme.typography.titleMedium,
          fontWeight = FontWeight.Bold
@@ -179,6 +182,38 @@ fun PreferencesSection(themeMode: ThemeMode, onThemeModeChanged: (ThemeMode) -> 
                 }
             )
         }
+    }
+
+    Spacer(Modifier.height(16.dp))
+
+    Text(text = "Other Settings",
+         style = MaterialTheme.typography.titleMedium,
+         fontWeight = FontWeight.Bold
+    )
+    HorizontalDivider(modifier = Modifier.width(120.dp), thickness = 2.dp)
+
+    Spacer(Modifier.height(8.dp))
+
+    Row (modifier = Modifier.fillMaxWidth(),
+         verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            Text(
+                text = "Confirm Before Removal",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = "Ask to confirm when removing items",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.ExtraLight
+            )
+        }
+
+        Spacer(Modifier.weight(1f))
+
+        Switch(checked = confirmB4Remove,
+            onCheckedChange = { onRemoveConfirmChanged(it) }
+        )
     }
 }
 

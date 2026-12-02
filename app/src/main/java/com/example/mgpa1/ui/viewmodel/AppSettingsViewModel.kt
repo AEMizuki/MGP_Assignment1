@@ -15,7 +15,14 @@ class AppSettingsViewModel : ViewModel() {
     var themeMode by mutableStateOf(ThemeMode.SYSTEM)
         private set
 
+    var confirmB4Remove by mutableStateOf(true)
+        private set
+
     fun changeThemeMode(mode: ThemeMode) {
         themeMode = mode
+    }
+
+    fun changeConfirmB4Remove(enabled: Boolean) {
+        confirmB4Remove = enabled
     }
 }
