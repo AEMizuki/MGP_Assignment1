@@ -15,6 +15,8 @@ class AccountViewModel : ViewModel() {
     var username by mutableStateOf(DEFAULT_USERNAME)
         private set
 
+    var password by mutableStateOf(DEFAULT_PASSWORD)
+
     var selectedTab by mutableStateOf(AccountPageTab.PROFILE)
         private set
 
@@ -25,11 +27,16 @@ class AccountViewModel : ViewModel() {
         }
     }
 
+    fun updatePassword(newPassword: String) {
+        password = newPassword
+    }
+
     fun selectTab(tab: AccountPageTab) {
         selectedTab = tab
     }
 
     companion object {
         const val DEFAULT_USERNAME = "My Username"
+        const val DEFAULT_PASSWORD = ""
     }
 }
