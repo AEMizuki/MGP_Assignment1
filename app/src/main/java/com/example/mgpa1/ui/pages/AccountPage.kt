@@ -18,11 +18,14 @@ import androidx.activity.compose.BackHandler
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mgpa1.ui.viewmodel.AccountPageTab
 import com.example.mgpa1.ui.viewmodel.AccountViewModel
+import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
+import com.example.mgpa1.ui.viewmodel.ThemeMode
 
 @Composable
-fun AccountPage(viewModel: AccountViewModel, modifier: Modifier = Modifier) {
+fun AccountPage(viewModel: AccountViewModel, settingsViewModel: AppSettingsViewModel, modifier: Modifier = Modifier) {
     val username = viewModel.username
     val selectedTab = viewModel.selectedTab
+    val themeMode = settingsViewModel.themeMode
 
     BackHandler(enabled = selectedTab != AccountPageTab.PROFILE) {
         viewModel.selectTab(AccountPageTab.PROFILE)
@@ -63,7 +66,8 @@ fun AccountPage(viewModel: AccountViewModel, modifier: Modifier = Modifier) {
         when (selectedTab) {
             AccountPageTab.PROFILE -> ProfileSection(username = username,
                                                      onUsernameSave = { viewModel.updateUsername(it) })
-            AccountPageTab.PREFERENCES -> PreferencesSection()
+            AccountPageTab.PREFERENCES -> PreferencesSection(themeMode = themeMode,
+                                                             onThemeModeChanged = { settingsViewModel.changeThemeMode(it) })
             AccountPageTab.APPLICATION -> ApplicationSection()
         }
     }
@@ -154,12 +158,28 @@ fun ProfileSection(username: String, onUsernameSave: (String) -> Unit) {
 }
 
 @Composable
-fun PreferencesSection() {
+fun PreferencesSection(themeMode: ThemeMode, onThemeModeChanged: (ThemeMode) -> Unit) {
     Text(text = "Theme",
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold
+         style = MaterialTheme.typography.titleMedium,
+         fontWeight = FontWeight.Bold
     )
     HorizontalDivider(modifier = Modifier.width(60.dp), thickness = 2.dp)
+
+    Spacer(Modifier.height(8.dp))
+
+    SecondaryTabRow(modifier = Modifier.clip(shape =  RoundedCornerShape(size = 12.dp)),
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    selectedTabIndex = themeMode.ordinal
+    ) {
+        ThemeMode.entries.forEach { mode ->
+            Tab(selected = themeMode == mode,
+                onClick = { onThemeModeChanged(mode) },
+                text = {
+                    Text(mode.label)
+                }
+            )
+        }
+    }
 }
 
 @Composable
@@ -182,5 +202,6 @@ fun ApplicationSection() {
 @Preview(showBackground = true)
 @Composable
 private fun Page3Preview() {
-    MaterialTheme { AccountPage(viewModel = viewModel()) }
+    MaterialTheme { AccountPage(viewModel = viewModel(),
+                                settingsViewModel = viewModel()) }
 }

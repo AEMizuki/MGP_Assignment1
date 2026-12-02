@@ -28,6 +28,9 @@ import com.example.mgpa1.ui.pages.AccountPage // Page 3
 import com.example.mgpa1.ui.pages.WishlistPage // Page 4
 import androidx.activity.compose.BackHandler
 import com.example.mgpa1.ui.viewmodel.AccountViewModel
+import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
+import com.example.mgpa1.ui.viewmodel.ThemeMode
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 
@@ -47,16 +50,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MGPA1Theme (darkTheme = true){
-                AppScaffold()
+            val settingsViewModel: AppSettingsViewModel = viewModel()
+            val isDarkMode = when (settingsViewModel.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+
+            MGPA1Theme (darkTheme = isDarkMode){
+                AppScaffold(settingsViewModel = settingsViewModel)
             }
         }
     }
 }
 
-@Preview(showBackground = true)
+
 @Composable
-fun AppScaffold() {
+fun AppScaffold(settingsViewModel: AppSettingsViewModel) {
     // rememberSaveable, not remember: the selected tab must survive a rotation.
     var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
     val accountViewModel: AccountViewModel = viewModel()
@@ -95,8 +105,19 @@ fun AppScaffold() {
                 Tab.PAGE1 -> AppBrowserPage()
                 Tab.PAGE2 -> AppCollectionPage()
                 Tab.PAGE3 -> WishlistPage()
-                Tab.PAGE4 -> AccountPage(viewModel = accountViewModel)
+                Tab.PAGE4 -> AccountPage(viewModel = accountViewModel,
+                                         settingsViewModel = settingsViewModel)
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AppScaffoldPreview() {
+    val settingsViewModel: AppSettingsViewModel = viewModel()
+
+    MGPA1Theme {
+        AppScaffold(settingsViewModel = settingsViewModel)
     }
 }
