@@ -29,8 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.mgpa1.model.Game
-import com.example.mgpa1.model.SampleGames
+import com.example.mgpa1.ui.datamodel.Game
+import com.example.mgpa1.ui.datamodel.SampleGames
 
 @Composable
 fun GameDetailPage(

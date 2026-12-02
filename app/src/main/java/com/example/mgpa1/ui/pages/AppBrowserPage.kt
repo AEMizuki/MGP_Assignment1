@@ -17,12 +17,14 @@ import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.ui.unit.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.example.mgpa1.model.Game
-import com.example.mgpa1.model.SampleGames
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mgpa1.ui.datamodel.Game
+import com.example.mgpa1.ui.datamodel.SampleGames
+import com.example.mgpa1.ui.viewmodel.CollectionViewModel
 
 @Composable
-fun AppBrowserPage(modifier: Modifier = Modifier) {
-    var selectedGameId by rememberSaveable { mutableStateOf<String?>(null) }
+fun AppBrowserPage(collectionViewModel: CollectionViewModel, modifier: Modifier = Modifier) {
+    var selectedGameId by rememberSaveable { mutableStateOf<Int?>(null) }
     val selectedGame = SampleGames.byId(selectedGameId)
 
     BackHandler(enabled = selectedGame != null) {
@@ -263,5 +265,5 @@ fun RecentGamesDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Mod
 @Preview(showBackground = true)
 @Composable
 private fun Page1Preview() {
-    MaterialTheme { AppBrowserPage() }
+    MaterialTheme { AppBrowserPage(collectionViewModel = viewModel()) }
 }
