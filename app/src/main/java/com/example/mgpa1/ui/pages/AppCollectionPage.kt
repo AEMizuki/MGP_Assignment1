@@ -17,12 +17,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mgpa1.ui.datamodel.CollectionGames
 import com.example.mgpa1.ui.datamodel.Game
+import com.example.mgpa1.ui.datamodel.SampleGames
 import com.example.mgpa1.ui.viewmodel.CollectionViewModel
+import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
 
 @Composable
-fun AppCollectionPage(collectionViewModel: CollectionViewModel, modifier: Modifier = Modifier) {
+fun AppCollectionPage(collectionViewModel: CollectionViewModel, settingsViewModel: AppSettingsViewModel, modifier: Modifier = Modifier) {
     var selectedGameId by rememberSaveable { mutableStateOf<Int?>(null) }
-    val selectedGame = CollectionGames.byId(selectedGameId)
+    val selectedGame = SampleGames.byId(selectedGameId)
+    val collectedGameIDs = collectionViewModel.gameIDs.value
+    val collectedGames = collectedGameIDs.mapNotNull { id -> SampleGames.byId(id) }
 
     BackHandler(enabled = selectedGame != null) {
         selectedGameId = null
@@ -33,12 +37,16 @@ fun AppCollectionPage(collectionViewModel: CollectionViewModel, modifier: Modifi
             game = selectedGame,
             onBack = { selectedGameId = null },
             onAddToLibrary = { /* TODO: Connect to to library viewmodel */ },
+            onRemoveFromLibrary = { collectionViewModel.removeGame(selectedGame.id) },
             onAddToWishlist = { /* TODO: Connect 2 wishlist as well*/ },
+            isInCollection = collectionViewModel.gameIDs.value.contains(selectedGameId),
+            confirmB4Remove = settingsViewModel.confirmB4Remove,
             modifier = modifier
         )
     } else {
         AppCollectionList(
             onGameClick = { game -> selectedGameId = game.id },
+            collectedGames = collectedGames,
             modifier = modifier
         )
     }
@@ -47,6 +55,7 @@ fun AppCollectionPage(collectionViewModel: CollectionViewModel, modifier: Modifi
 @Composable
 private fun AppCollectionList(
     onGameClick: (Game) -> Unit,
+    collectedGames: List<Game>,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -75,7 +84,7 @@ private fun AppCollectionList(
         Spacer(Modifier.height(24.dp))
 
         // App Collection Statistics
-        CurrentProgressSection()
+        CurrentProgressSection(collectedGames = collectedGames)
 
         Spacer(Modifier.height(24.dp))
 
@@ -90,12 +99,13 @@ private fun AppCollectionList(
         Spacer(Modifier.height(12.dp))
 
         // App Collection List
-        OwnedGamesSection(onGameClick = onGameClick)
+        OwnedGamesSection(onGameClick = onGameClick,
+                          collectedGames = collectedGames)
     }
 }
 
 @Composable
-fun CurrentProgressSection() {
+fun CurrentProgressSection(collectedGames: List<Game>) {
     Column {
         Text("Your Current Progress",
             style = MaterialTheme.typography.titleMedium
@@ -112,7 +122,7 @@ fun CurrentProgressSection() {
                 ProgressStat(value = CollectionGames.ongoing.size, label = "Ongoing")
             }
             item {
-                ProgressStat(value = CollectionGames.owned.size, label = "Owned")
+                ProgressStat(value = collectedGames.size, label = "Owned")
             }
             item {
                 ProgressStat(value = 4, label = "Wishlist")
@@ -158,7 +168,7 @@ fun OngoingGamesSection(onGameClick: (Game) -> Unit) {
 }
 
 @Composable
-fun OwnedGamesSection(onGameClick: (Game) -> Unit) {
+fun OwnedGamesSection(onGameClick: (Game) -> Unit, collectedGames: List<Game>) {
     Column {
         Text("Owned Games",
             style = MaterialTheme.typography.titleMedium
@@ -166,9 +176,9 @@ fun OwnedGamesSection(onGameClick: (Game) -> Unit) {
         HorizontalDivider(modifier = Modifier.width(108.dp), thickness = 2.dp)
 
         LazyRow (horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(CollectionGames.owned) { game ->
+            items(collectedGames) { game ->
                 GameDisplay(game = game,
-                    onClick = { onGameClick(game) }
+                            onClick = { onGameClick(game) }
                 )
             }
         }
@@ -178,9 +188,9 @@ fun OwnedGamesSection(onGameClick: (Game) -> Unit) {
 @Composable
 private fun ProgressStat(value: Int, label: String, modifier: Modifier = Modifier) {
     Column(modifier = Modifier.width(100.dp)
-        .background(color = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(size = 12.dp)),
-        horizontalAlignment = Alignment.CenterHorizontally
+                              .background(color = MaterialTheme.colorScheme.surface,
+                                          shape = RoundedCornerShape(size = 12.dp)),
+           horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
             modifier = Modifier.fillMaxWidth()
@@ -202,5 +212,6 @@ private fun ProgressStat(value: Int, label: String, modifier: Modifier = Modifie
 @Preview(showBackground = true)
 @Composable
 private fun Page2Preview() {
-    MaterialTheme { AppCollectionPage(collectionViewModel = viewModel()) }
+    MaterialTheme { AppCollectionPage(collectionViewModel = viewModel(),
+                                      settingsViewModel = viewModel()) }
 }
