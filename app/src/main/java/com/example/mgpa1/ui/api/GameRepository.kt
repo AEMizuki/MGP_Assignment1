@@ -1,4 +1,4 @@
-package com.example.mgpa1.api
+package com.example.mgpa1.ui.api
 
 import com.example.mgpa1.ui.datamodel.Game
 import kotlinx.coroutines.Dispatchers
@@ -8,6 +8,8 @@ import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+
+class HttpStatusException(val statusCode: Int) : IOException("HTTP $statusCode")
 
 class GameRepository {
     suspend fun fetchGames(): GamesResponse = withContext(Dispatchers.IO) {
@@ -21,7 +23,7 @@ class GameRepository {
         try {
             val status = connection.responseCode
             if (status !in 200..299) {
-                throw IOException("HTTP $status")
+                throw HttpStatusException(status)
             }
 
             val body = connection.inputStream

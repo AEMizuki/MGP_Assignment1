@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +48,7 @@ fun GameDetailPage(
     confirmB4Remove: Boolean,
     modifier: Modifier = Modifier
 ) {
-    var showRemovePopUp by remember { mutableStateOf(false) }
+    var showRemovePopUp by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -60,7 +61,7 @@ fun GameDetailPage(
             onClick = onBack,
             contentPadding = PaddingValues(0.dp)
         ) {
-            Text("← Back")
+            Text("Back")
         }
 
         Spacer(Modifier.height(8.dp))
@@ -84,7 +85,7 @@ fun GameDetailPage(
 
         Spacer(Modifier.height(24.dp))
 
-        Button(onClick = { if (isInCollection) {
+        Button(onClick = { if (isInCollection) { // add to library / buy game button
                                if (confirmB4Remove) {
                                    showRemovePopUp = true
                                } else {
@@ -135,7 +136,7 @@ fun GameDetailPage(
 
         Spacer(Modifier.height(12.dp))
 
-        OutlinedButton(
+        OutlinedButton( // wishlist button might remove later
             onClick = onAddToWishlist,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -157,7 +158,7 @@ fun GameDetailPage(
             List(3) { index -> "placeholder_$index" }
         }
 
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) { //game screenshots
             items(images) {
                 Box(
                     modifier = Modifier

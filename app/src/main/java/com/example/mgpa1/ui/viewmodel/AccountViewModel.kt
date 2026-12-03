@@ -1,9 +1,8 @@
 package com.example.mgpa1.ui.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 enum class AccountPageTab(val label: String) {
     PROFILE("Profile"),
@@ -12,27 +11,28 @@ enum class AccountPageTab(val label: String) {
 }
 
 class AccountViewModel : ViewModel() {
-    var username by mutableStateOf(DEFAULT_USERNAME)
-        private set
+    private val _username = MutableStateFlow(DEFAULT_USERNAME)
+    val username: StateFlow<String> = _username
 
-    var password by mutableStateOf(DEFAULT_PASSWORD)
+    private val _password = MutableStateFlow(DEFAULT_PASSWORD)
+    val password: StateFlow<String> = _password
 
-    var selectedTab by mutableStateOf(AccountPageTab.PROFILE)
-        private set
+    private val _selectedTab = MutableStateFlow(AccountPageTab.PROFILE)
+    val selectedTab: StateFlow<AccountPageTab> = _selectedTab
 
     fun updateUsername(newUsername: String) {
         val trimmed = newUsername.trim()
         if (trimmed.isNotEmpty()) {
-            username = trimmed
+            _username.value = trimmed
         }
     }
 
     fun updatePassword(newPassword: String) {
-        password = newPassword
+        _password.value = newPassword
     }
 
     fun selectTab(tab: AccountPageTab) {
-        selectedTab = tab
+        _selectedTab.value = tab
     }
 
     companion object {

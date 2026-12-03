@@ -8,12 +8,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.*
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.mgpa1.ui.components.ErrorScreen
+import com.example.mgpa1.ui.components.SkeletonBlock
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
 import com.example.mgpa1.ui.viewmodel.BrowserUiState
@@ -30,7 +30,8 @@ fun AppCollectionPage(
 ) {
     var selectedGameId by rememberSaveable { mutableStateOf<Int?>(null) }
     val browserState by browserViewModel.state.collectAsState()
-    val collectedGameIds = collectionViewModel.gameIDs.value
+    val collectedGameIds by collectionViewModel.gameIDs.collectAsState()
+    val confirmB4Remove by settingsViewModel.confirmB4Remove.collectAsState()
     val allGames = (browserState as? BrowserUiState.Ready)?.games?.all.orEmpty()
     val collectedGames = collectedGameIds.mapNotNull { id ->
         allGames.firstOrNull { it.id == id }
@@ -43,7 +44,7 @@ fun AppCollectionPage(
     when (val currentState = browserState) {
         BrowserUiState.Loading -> CollectionLoadingScreen(modifier)
 
-        is BrowserUiState.Failed -> CollectionErrorScreen(
+        is BrowserUiState.Failed -> ErrorScreen(
             message = currentState.message,
             onRetry = browserViewModel::load,
             modifier = modifier
@@ -60,7 +61,7 @@ fun AppCollectionPage(
                     onRemoveFromLibrary = { collectionViewModel.removeGame(selectedGame.id) },
                     onAddToWishlist = { /* TODO: Connect to wishlist later when implemented */ },
                     isInCollection = collectedGameIds.contains(selectedGame.id),
-                    confirmB4Remove = settingsViewModel.confirmB4Remove,
+                    confirmB4Remove = confirmB4Remove,
                     modifier = modifier
                 )
             } else {
@@ -87,21 +88,7 @@ private fun AppCollectionList(
             .padding(horizontal = 20.dp)
             .padding(vertical = 25.dp)
     ) {
-        // App Collection Page Title Header
-        Text("My Collection",
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        // App Collection Page Title subtext
-        Text("Keep track of the games you love!",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall
-        )
-        Spacer(Modifier.height(5.dp))
-        HorizontalDivider(thickness = 4.dp)
+        CollectionHeader()
 
         Spacer(Modifier.height(24.dp))
 
@@ -109,6 +96,25 @@ private fun AppCollectionList(
         OwnedGamesSection(onGameClick = onGameClick,
                           collectedGames = collectedGames)
     }
+}
+
+@Composable
+private fun CollectionHeader() {
+    // App Collection Page Title Header
+    Text("My Collection",
+        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.titleLarge
+    )
+
+    Spacer(Modifier.height(12.dp))
+
+    // App Collection Page Title subtext
+    Text("Keep track of the games you love!",
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodySmall
+    )
+    Spacer(Modifier.height(5.dp))
+    HorizontalDivider(thickness = 4.dp)
 }
 
 @Composable
@@ -141,46 +147,28 @@ private fun OwnedGamesSection(onGameClick: (Game) -> Unit, collectedGames: List<
 
 @Composable
 private fun CollectionLoadingScreen(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        CircularProgressIndicator()
-    }
-}
-
-@Composable
-private fun CollectionErrorScreen(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier
-) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(vertical = 25.dp)
     ) {
-        Text(
-            text = "Couldn't load your library",
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleLarge
+        CollectionHeader()
+
+        Spacer(Modifier.height(24.dp))
+
+        Text("Owned Games",
+            style = MaterialTheme.typography.titleMedium
         )
+        HorizontalDivider(modifier = Modifier.width(108.dp), thickness = 2.dp)
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
 
-        Text(
-            text = message,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        Button(onClick = onRetry) {
-            Text("Retry")
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(3) {
+                Modifier.SkeletonBlock(height = 180.dp, width = 150.dp)
+            }
         }
     }
 }

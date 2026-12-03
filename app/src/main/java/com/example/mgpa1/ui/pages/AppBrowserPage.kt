@@ -12,12 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.font.*
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.ui.unit.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.example.mgpa1.ui.components.ErrorScreen
+import com.example.mgpa1.ui.components.SkeletonBlock
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
 import com.example.mgpa1.ui.viewmodel.BrowserUiState
@@ -34,6 +35,8 @@ fun AppBrowserPage(
 ) {
     var selectedGameId by rememberSaveable { mutableStateOf<Int?>(null) }
     val state by browserViewModel.state.collectAsState()
+    val collectedGameIds by collectionViewModel.gameIDs.collectAsState()
+    val confirmB4Remove by settingsViewModel.confirmB4Remove.collectAsState()
     val selectedGame = (state as? BrowserUiState.Ready)?.games?.byId(selectedGameId)
 
     BackHandler(enabled = selectedGame != null) {
@@ -41,9 +44,9 @@ fun AppBrowserPage(
     }
 
     when (val currentState = state) {
-        BrowserUiState.Loading -> BrowserSkeletonScreen(modifier)
+        BrowserUiState.Loading -> BrowserLoadingScreen(modifier)
 
-        is BrowserUiState.Failed -> BrowserErrorScreen(
+        is BrowserUiState.Failed -> ErrorScreen(
             message = currentState.message,
             onRetry = browserViewModel::load,
             modifier = modifier
@@ -59,8 +62,8 @@ fun AppBrowserPage(
                     onAddToLibrary = { collectionViewModel.addGame(currentGame.id) },
                     onRemoveFromLibrary = { collectionViewModel.removeGame(currentGame.id) },
                     onAddToWishlist = { /* TODO: Connect to wishlist later when implemented */ },
-                    isInCollection = collectionViewModel.gameIDs.value.contains(currentGame.id),
-                    confirmB4Remove = settingsViewModel.confirmB4Remove,
+                    isInCollection = collectedGameIds.contains(currentGame.id),
+                    confirmB4Remove = confirmB4Remove,
                     modifier = modifier
                 )
             } else {
@@ -91,39 +94,58 @@ private fun AppBrowserList(
             .padding(horizontal = 20.dp)
             .padding(vertical = 25.dp)
     ) {
-        // App Browser Page Title Header
-        Text("Welcome to Games Browser!",
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        // App Browser Page Title subtext
-        Text("Want to get a game, but haven't decided? Save it to your wishlist!",
-            style = MaterialTheme.typography.bodySmall
-        )
-        Spacer(Modifier.height(5.dp))
-        HorizontalDivider(thickness = 4.dp)
+        BrowserHeader()
 
         Spacer(Modifier.height(24.dp))
 
-        // Featured Game Section
-        FeaturedGamesSection(games = featured,
-                             onGameClick = onGameClick)
+        if (featured.isEmpty() && popular.isEmpty() && recent.isEmpty()) {
+            Text(
+                text = "No games are available right now. Please check back later.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        } else {
+            // Featured Game Section
+            if (featured.isNotEmpty()) {
+                FeaturedGamesSection(games = featured,
+                                     onGameClick = onGameClick)
 
-        Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(24.dp))
+            }
 
-        // Popular Games Section
-        PopularGamesSection(games = popular,
-                            onGameClick = onGameClick)
+            // Popular Games Section
+            if (popular.isNotEmpty()) {
+                PopularGamesSection(games = popular,
+                                    onGameClick = onGameClick)
 
-        Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(12.dp))
+            }
 
-        // Recently Added Section
-        RecentlyAddedSection(games = recent,
-                             onGameClick = onGameClick)
+            // Recently Added Section
+            if (recent.isNotEmpty()) {
+                RecentlyAddedSection(games = recent,
+                                     onGameClick = onGameClick)
+            }
+        }
     }
+}
+
+@Composable
+private fun BrowserHeader() {
+    // App Browser Page Title Header
+    Text("Welcome to Games Browser!",
+        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.titleLarge
+    )
+
+    Spacer(Modifier.height(12.dp))
+
+    // App Browser Page Title subtext
+    Text("Want to get a game, but haven't decided? Save it to your wishlist!",
+        style = MaterialTheme.typography.bodySmall
+    )
+    Spacer(Modifier.height(5.dp))
+    HorizontalDivider(thickness = 4.dp)
 }
 
 @Composable
@@ -298,7 +320,7 @@ fun RecentGamesDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Mod
 }
 
 @Composable
-private fun BrowserSkeletonScreen(modifier: Modifier = Modifier) {
+private fun BrowserLoadingScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -306,83 +328,46 @@ private fun BrowserSkeletonScreen(modifier: Modifier = Modifier) {
             .padding(horizontal = 20.dp)
             .padding(vertical = 25.dp)
     ) {
-        SkeletonBlock(width = 220.dp, height = 28.dp)
-        Spacer(Modifier.height(12.dp))
-        SkeletonBlock(width = 280.dp, height = 14.dp)
-        Spacer(Modifier.height(5.dp))
-        HorizontalDivider(thickness = 4.dp)
+        BrowserHeader()
 
         Spacer(Modifier.height(24.dp))
-        SkeletonBlock(width = 128.dp, height = 20.dp)
+
+        // Games loading using skeleton block currently
+        Text(text = "Featured Games",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
+
         Spacer(Modifier.height(8.dp))
-        SkeletonBlock(height = 180.dp)
+        Modifier.SkeletonBlock(height = 180.dp)
 
         Spacer(Modifier.height(24.dp))
-        SkeletonBlock(width = 128.dp, height = 20.dp)
-        Spacer(Modifier.height(8.dp))
+
+        Text(text = "Popular Games",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
+
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(3) {
-                SkeletonBlock(width = 150.dp, height = 180.dp)
+                Modifier.SkeletonBlock(height = 180.dp, width = 150.dp)
             }
         }
 
-        Spacer(Modifier.height(24.dp))
-        SkeletonBlock(width = 100.dp, height = 20.dp)
+        Spacer(Modifier.height(12.dp))
+
+        Text(text = "Recently Added",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
+
         Spacer(Modifier.height(8.dp))
         repeat(3) {
-            SkeletonBlock(height = 60.dp)
+            Modifier.SkeletonBlock(height = 60.dp)
             Spacer(Modifier.height(8.dp))
-        }
-    }
-}
-
-@Composable
-private fun SkeletonBlock(
-    height: Dp,
-    width: Dp? = null,
-    modifier: Modifier = Modifier
-) {
-    Box(
-        modifier = modifier
-            .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
-            .height(height)
-            .clip(RoundedCornerShape(size = 8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-    )
-}
-
-@Composable
-private fun BrowserErrorScreen(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Couldn't load games",
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        Text(
-            text = message,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        Button(onClick = onRetry) {
-            Text("Retry")
         }
     }
 }

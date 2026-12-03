@@ -1,9 +1,8 @@
 package com.example.mgpa1.ui.viewmodel
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 enum class ThemeMode (val label: String){
     SYSTEM(label = "System"),
@@ -12,17 +11,17 @@ enum class ThemeMode (val label: String){
 }
 
 class AppSettingsViewModel : ViewModel() {
-    var themeMode by mutableStateOf(ThemeMode.SYSTEM)
-        private set
+    private val _themeMode = MutableStateFlow(ThemeMode.SYSTEM)
+    val themeMode: StateFlow<ThemeMode> = _themeMode
 
-    var confirmB4Remove by mutableStateOf(true)
-        private set
+    private val _confirmB4Remove = MutableStateFlow(true)
+    val confirmB4Remove: StateFlow<Boolean> = _confirmB4Remove
 
     fun changeThemeMode(mode: ThemeMode) {
-        themeMode = mode
+        _themeMode.value = mode
     }
 
     fun changeConfirmB4Remove(enabled: Boolean) {
-        confirmB4Remove = enabled
+        _confirmB4Remove.value = enabled
     }
 }

@@ -3,6 +3,7 @@ package com.example.mgpa1.ui.pages
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,11 +25,11 @@ import com.example.mgpa1.ui.viewmodel.ThemeMode
 
 @Composable
 fun AccountPage(viewModel: AccountViewModel, settingsViewModel: AppSettingsViewModel, modifier: Modifier = Modifier) {
-    val username = viewModel.username
-    val password = viewModel.password
-    val selectedTab = viewModel.selectedTab
-    val themeMode = settingsViewModel.themeMode
-    val confirmB4Remove = settingsViewModel.confirmB4Remove
+    val username by viewModel.username.collectAsState()
+    val password by viewModel.password.collectAsState()
+    val selectedTab by viewModel.selectedTab.collectAsState()
+    val themeMode by settingsViewModel.themeMode.collectAsState()
+    val confirmB4Remove by settingsViewModel.confirmB4Remove.collectAsState()
 
     BackHandler(enabled = selectedTab != AccountPageTab.PROFILE) {
         viewModel.selectTab(AccountPageTab.PROFILE)
@@ -123,11 +124,22 @@ fun NavigationSection(username: String, selectedTab: AccountPageTab, onTabSelect
 
 @Composable
 fun ProfileSection(username: String, password: String, onUsernameSave: (String) -> Unit, onPasswordSave: (String) -> Unit) {
-    // Key is used as a precaution to control the remembered variable
-    // It will reset when the input data gets changed
     var editedUsername by rememberSaveable(username) { mutableStateOf(username) }
     var editedPassword by rememberSaveable(password) { mutableStateOf(password) }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+
+    // if under 3 char for username then show error
+    val usernameError = when {
+        editedUsername.isEmpty() -> null
+        editedUsername.trim().length < 3 -> "Use at least 3 characters."
+        else -> null
+    }
+
+    val passwordError = when {
+        editedPassword.isEmpty() -> null
+        editedPassword.length < 6 -> "Use at least 6 characters."
+        else -> null
+    }
 
     Column {
         Text(
@@ -139,28 +151,25 @@ fun ProfileSection(username: String, password: String, onUsernameSave: (String) 
 
         Spacer(Modifier.height(12.dp))
 
-        TextField(modifier = Modifier.fillMaxWidth(),
-                  value = editedUsername,
-                  onValueChange = { editedUsername = it },
-                  label = { Text("Username") },
-                  singleLine = true
+        OutlinedTextField(modifier = Modifier.fillMaxWidth(),
+                          value = editedUsername,
+                          onValueChange = { editedUsername = it },
+                          label = { Text("Username") },
+                          singleLine = true,
+                          isError = usernameError != null,
+                          supportingText = {
+                              usernameError?.let { Text(it) }
+                          }
         )
 
         Spacer(Modifier.height(8.dp))
 
         Row {
-            if (editedUsername.isBlank()) {
-                Text(
-                    text = "Field is empty!",
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-
             Spacer(Modifier.weight(1f))
 
             Button(
                 onClick = { onUsernameSave(editedUsername) },
-                enabled = editedUsername.isNotBlank()
+                enabled = editedUsername.isNotEmpty() && usernameError == null
             ) {
                 Text(text = "Save")
             }
@@ -168,22 +177,33 @@ fun ProfileSection(username: String, password: String, onUsernameSave: (String) 
 
         Spacer(Modifier.height(8.dp))
 
-        TextField(modifier = Modifier.fillMaxWidth(),
-                  value = editedPassword,
-                  onValueChange = { editedPassword = it },
-                  label = { Text("Password") },
-                  singleLine = true,
-                  visualTransformation = if(passwordVisible) {
-                      VisualTransformation.None
-                  } else {
-                      PasswordVisualTransformation()
-                  }
+        OutlinedTextField(modifier = Modifier.fillMaxWidth(),
+                          value = editedPassword,
+                          onValueChange = { editedPassword = it },
+                          label = { Text("Password") },
+                          singleLine = true,
+                          isError = passwordError != null,
+                          supportingText = {
+                              passwordError?.let { Text(it) }
+                          },
+                          keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                          visualTransformation = if(passwordVisible) {
+                              VisualTransformation.None
+                          } else {
+                              PasswordVisualTransformation()
+                          }
         )
 
         Spacer(Modifier.height(8.dp))
 
-        Row {
+        Row (verticalAlignment = Alignment.CenterVertically) {
             Spacer(Modifier.weight(1f))
+
+            Text(text = if (passwordVisible) "Hide password" else "Show password",
+                 style = MaterialTheme.typography.bodySmall
+            )
+
+            Spacer(Modifier.width(8.dp))
 
             Switch(checked = passwordVisible,
                    onCheckedChange = { passwordVisible = !passwordVisible }
@@ -193,7 +213,7 @@ fun ProfileSection(username: String, password: String, onUsernameSave: (String) 
 
             Button(
                 onClick = { onPasswordSave(editedPassword) },
-                enabled = editedPassword.isNotBlank()
+                enabled = editedPassword.isNotEmpty() && passwordError == null
             ) {
                 Text(text = "Save")
             }
@@ -278,6 +298,5 @@ fun ApplicationSection() {
 @Preview(showBackground = true)
 @Composable
 private fun Page3Preview() {
-    MaterialTheme { AccountPage(viewModel = viewModel(),
-                                settingsViewModel = viewModel()) }
+    MaterialTheme { AccountPage(viewModel = viewModel(), settingsViewModel = viewModel()) }
 }

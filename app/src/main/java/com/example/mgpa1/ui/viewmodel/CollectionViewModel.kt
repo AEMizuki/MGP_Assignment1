@@ -1,21 +1,22 @@
 package com.example.mgpa1.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.compose.runtime.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 class CollectionViewModel : ViewModel() {
-    private val gameIDList = mutableStateOf<List<Int>>(emptyList())
-    val gameIDs: State<List<Int>> = gameIDList
+    private val _gameIDs = MutableStateFlow<List<Int>>(emptyList())
+    val gameIDs: StateFlow<List<Int>> = _gameIDs
 
     fun addGame(gameID: Int) {
-        if (!gameIDList.value.contains(gameID)) {
-            gameIDList.value += gameID
+        if (!_gameIDs.value.contains(gameID)) {
+            _gameIDs.value = _gameIDs.value + gameID
         }
     }
 
     fun removeGame(gameID: Int) {
-        if (gameIDList.value.contains(gameID)) {
-            gameIDList.value -= gameID
+        if (_gameIDs.value.contains(gameID)) {
+            _gameIDs.value = _gameIDs.value - gameID
         }
     }
 }

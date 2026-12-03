@@ -10,7 +10,7 @@ data class Game(
     val imageUrls: List<String> = emptyList()
 )
 
-object SampleGames {
+object SampleGames { // currently only being used by previews, can remove later
     val phigros = Game(
         id = 1,
         title = "Phigros",

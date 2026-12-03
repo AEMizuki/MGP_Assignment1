@@ -1,4 +1,4 @@
-package com.example.mgpa1.api
+package com.example.mgpa1.ui.api
 
 import com.example.mgpa1.ui.datamodel.Game
 
