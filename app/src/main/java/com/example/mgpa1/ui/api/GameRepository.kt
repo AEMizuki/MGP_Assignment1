@@ -9,40 +9,51 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-class HttpStatusException(val statusCode: Int) : IOException("HTTP $statusCode")
+class HttpStatusException(val statusCode: Int) :
+    IOException("HTTP $statusCode") // throw whatever code based on error (e.g. 404 not found)
+
 
 class GameRepository {
-    suspend fun fetchGames(): GamesResponse = withContext(Dispatchers.IO) {
-        val connection = (URL(GAMES_URL).openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            connectTimeout = 10_000
-            readTimeout = 10_000
-            setRequestProperty("Accept", "application/json")
-        }
 
-        try {
+    suspend fun fetchGames(): GamesResponse = withContext(Dispatchers.IO) {
+        val body = fetchResponse()
+
+        val json = JSONObject(body) // parses string into object
+
+        GamesResponse(
+            featured = json.optJSONArray("featured").toGames(),
+            popular = json.optJSONArray("popular").toGames(),
+            recent = json.optJSONArray("recent").toGames()
+        )
+    }
+
+    private fun fetchResponse(): String { // get the json string from the api
+        val connection = (URL(GAMES_URL).openConnection() as HttpURLConnection)
+
+        return try {
+            connection.apply {
+                requestMethod = "GET"
+                connectTimeout = 10_000
+                readTimeout = 10_000
+                setRequestProperty("Accept", "application/json")
+            }
+
             val status = connection.responseCode
+
             if (status !in 200..299) {
                 throw HttpStatusException(status)
             }
 
-            val body = connection.inputStream
+            connection.inputStream
                 .bufferedReader(Charsets.UTF_8)
                 .use { it.readText() }
 
-            val json = JSONObject(body)
-
-            GamesResponse(
-                featured = json.optJSONArray("featured").toGames(),
-                popular = json.optJSONArray("popular").toGames(),
-                recent = json.optJSONArray("recent").toGames()
-            )
         } finally {
             connection.disconnect()
         }
     }
 
-    private fun JSONArray?.toGames(): List<Game> {
+    private fun JSONArray?.toGames(): List<Game> { // loop through the json and call toGame for each game
         if (this == null) return emptyList()
 
         return buildList {
@@ -53,30 +64,27 @@ class GameRepository {
         }
     }
 
-    private fun JSONObject.toGame(): Game {
-        return Game(
-            id = optInt("id"),
-            title = optString("title"),
-            genre = optString("genre"),
-            rating = optDouble("rating", 0.0),
-            price = optString("price"),
-            description = optString("description"),
-            imageUrls = optJSONArray("imageUrls").toStringList()
-        )
-    }
+    private fun JSONObject.toGame() = Game( // stores game information into game data class
+        id = optInt("id"),
+        title = optString("title"),
+        genre = optString("genre"),
+        rating = optDouble("rating", 0.0),
+        price = optString("price"),
+        description = optString("description"),
+        imageUrls = optJSONArray("imageUrls").toStringList()
+    )
 
-    private fun JSONArray?.toStringList(): List<String> {
+    private fun JSONArray?.toStringList(): List<String> { // convert the array of image urls into a string list
         if (this == null) return emptyList()
 
         return buildList {
             for (index in 0 until length()) {
                 add(optString(index))
             }
-        }
+        } // build a list looping through every array index and adding the contents to string
     }
 
     companion object {
-        // link for the api you pulling frm
         private const val GAMES_URL = "https://xkj88o.mockapi.dog/"
     }
 }
