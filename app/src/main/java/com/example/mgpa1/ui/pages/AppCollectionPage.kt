@@ -19,11 +19,12 @@ import com.example.mgpa1.ui.datamodel.CollectionGames
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
 import com.example.mgpa1.ui.viewmodel.CollectionViewModel
+import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
 
 @Composable
-fun AppCollectionPage(collectionViewModel: CollectionViewModel, modifier: Modifier = Modifier) {
+fun AppCollectionPage(collectionViewModel: CollectionViewModel, settingsViewModel: AppSettingsViewModel, modifier: Modifier = Modifier) {
     var selectedGameId by rememberSaveable { mutableStateOf<Int?>(null) }
-    val selectedGame = CollectionGames.byId(selectedGameId)
+    val selectedGame = SampleGames.byId(selectedGameId)
     val collectedGameIDs = collectionViewModel.gameIDs.value
     val collectedGames = collectedGameIDs.mapNotNull { id -> SampleGames.byId(id) }
 
@@ -36,7 +37,10 @@ fun AppCollectionPage(collectionViewModel: CollectionViewModel, modifier: Modifi
             game = selectedGame,
             onBack = { selectedGameId = null },
             onAddToLibrary = { /* TODO: Connect to to library viewmodel */ },
+            onRemoveFromLibrary = { collectionViewModel.removeGame(selectedGame.id) },
             onAddToWishlist = { /* TODO: Connect 2 wishlist as well*/ },
+            isInCollection = collectionViewModel.gameIDs.value.contains(selectedGameId),
+            confirmB4Remove = settingsViewModel.confirmB4Remove,
             modifier = modifier
         )
     } else {
@@ -208,5 +212,6 @@ private fun ProgressStat(value: Int, label: String, modifier: Modifier = Modifie
 @Preview(showBackground = true)
 @Composable
 private fun Page2Preview() {
-    MaterialTheme { AppCollectionPage(collectionViewModel = viewModel()) }
+    MaterialTheme { AppCollectionPage(collectionViewModel = viewModel(),
+                                      settingsViewModel = viewModel()) }
 }

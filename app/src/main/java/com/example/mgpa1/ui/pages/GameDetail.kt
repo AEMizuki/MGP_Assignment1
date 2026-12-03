@@ -29,6 +29,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.*
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
 
@@ -37,9 +39,14 @@ fun GameDetailPage(
     game: Game,
     onBack: () -> Unit,
     onAddToLibrary: () -> Unit,
+    onRemoveFromLibrary: () -> Unit,
     onAddToWishlist: () -> Unit,
+    isInCollection: Boolean = false,
+    confirmB4Remove: Boolean,
     modifier: Modifier = Modifier
 ) {
+    var showRemovePopUp by remember { mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -75,11 +82,45 @@ fun GameDetailPage(
 
         Spacer(Modifier.height(24.dp))
 
-        Button(
-            onClick = onAddToLibrary,
-            modifier = Modifier.fillMaxWidth()
+        Button(onClick = { if (isInCollection) {
+                               if (confirmB4Remove) {
+                                   showRemovePopUp = true
+                               } else {
+                                   onRemoveFromLibrary()
+                               }
+                           } else {
+                               onAddToLibrary()
+                           }
+               },
+               modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Add to Library - ${game.price}")
+            Text(text = if (isInCollection) {
+                    "Remove From Library"
+                } else {
+                    "Add to Library - ${game.price}"
+                }
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        if (showRemovePopUp) {
+            Text(text = "Are you sure you want to remove this game?",
+                 color = MaterialTheme.colorScheme.error,
+                 fontWeight = FontWeight.Light)
+
+            Row {
+                TextButton(onClick = { onRemoveFromLibrary()
+                                       showRemovePopUp = false
+                                     }
+                ) {
+                    Text("Confirm")
+                }
+
+                TextButton(onClick = { showRemovePopUp = false }) {
+                    Text("Cancel")
+                }
+            }
         }
 
         Spacer(Modifier.height(12.dp))
@@ -151,7 +192,9 @@ private fun GameDetailPagePreview() {
             game = SampleGames.phigros,
             onBack = {},
             onAddToLibrary = {},
-            onAddToWishlist = {}
+            onRemoveFromLibrary = {},
+            onAddToWishlist = {},
+            confirmB4Remove = false
         )
     }
 }

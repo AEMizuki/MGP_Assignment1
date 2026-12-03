@@ -21,9 +21,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
 import com.example.mgpa1.ui.viewmodel.CollectionViewModel
+import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
 
 @Composable
-fun AppBrowserPage(collectionViewModel: CollectionViewModel, modifier: Modifier = Modifier) {
+fun AppBrowserPage(collectionViewModel: CollectionViewModel, settingsViewModel: AppSettingsViewModel, modifier: Modifier = Modifier) {
     var selectedGameId by rememberSaveable { mutableStateOf<Int?>(null) }
     val selectedGame = SampleGames.byId(selectedGameId)
 
@@ -36,7 +37,10 @@ fun AppBrowserPage(collectionViewModel: CollectionViewModel, modifier: Modifier 
             game = selectedGame,
             onBack = { selectedGameId = null },
             onAddToLibrary = { collectionViewModel.addGame(selectedGame.id) },
+            onRemoveFromLibrary = { collectionViewModel.removeGame(selectedGame.id) },
             onAddToWishlist = { /* TODO: Connect to wishlist later when implemented */ },
+            isInCollection = collectionViewModel.gameIDs.value.contains(selectedGameId),
+            confirmB4Remove = settingsViewModel.confirmB4Remove,
             modifier = modifier
         )
     } else {
@@ -265,5 +269,6 @@ fun RecentGamesDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Mod
 @Preview(showBackground = true)
 @Composable
 private fun Page1Preview() {
-    MaterialTheme { AppBrowserPage(collectionViewModel = viewModel()) }
+    MaterialTheme { AppBrowserPage(collectionViewModel = viewModel(),
+                                   settingsViewModel = viewModel()) }
 }

@@ -104,8 +104,10 @@ fun AppScaffold(settingsViewModel: AppSettingsViewModel) {
         // the navigation bar.
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (selectedTab) {
-                Tab.PAGE1 -> AppBrowserPage(collectionViewModel = collectionViewModel)
-                Tab.PAGE2 -> AppCollectionPage(collectionViewModel = collectionViewModel)
+                Tab.PAGE1 -> AppBrowserPage(collectionViewModel = collectionViewModel,
+                                            settingsViewModel = settingsViewModel)
+                Tab.PAGE2 -> AppCollectionPage(collectionViewModel = collectionViewModel,
+                                               settingsViewModel = settingsViewModel)
                 Tab.PAGE3 -> WishlistPage()
                 Tab.PAGE4 -> AccountPage(viewModel = accountViewModel,
                                          settingsViewModel = settingsViewModel)
