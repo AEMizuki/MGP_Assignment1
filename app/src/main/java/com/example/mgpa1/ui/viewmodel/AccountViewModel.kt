@@ -12,7 +12,7 @@ enum class AccountPageTab(val label: String) {
 
 class AccountViewModel : ViewModel() {
     private val _username = MutableStateFlow(DEFAULT_USERNAME)
-    val username: StateFlow<String> = _username
+    val username: StateFlow<String> = _username // exposes as read only for ui to read/display
 
     private val _password = MutableStateFlow(DEFAULT_PASSWORD)
     val password: StateFlow<String> = _password
@@ -21,8 +21,8 @@ class AccountViewModel : ViewModel() {
     val selectedTab: StateFlow<AccountPageTab> = _selectedTab
 
     fun updateUsername(newUsername: String) {
-        val trimmed = newUsername.trim()
-        if (trimmed.isNotEmpty()) {
+        val trimmed = newUsername.trim() // remove spaces before and after name
+        if (trimmed.isNotEmpty()) { // prevent user from just having spaces as the name, then update username
             _username.value = trimmed
         }
     }

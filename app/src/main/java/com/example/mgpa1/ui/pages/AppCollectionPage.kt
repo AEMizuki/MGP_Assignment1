@@ -145,7 +145,7 @@ private fun OwnedGamesSection(onGameClick: (Game) -> Unit, collectedGames: List<
     }
 }
 
-@Composable
+@Composable // loading screen
 private fun CollectionLoadingScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
