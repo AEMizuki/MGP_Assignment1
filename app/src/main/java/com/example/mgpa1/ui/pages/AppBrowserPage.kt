@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.*
 import androidx.compose.ui.unit.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.mgpa1.ui.components.ErrorScreen
-import com.example.mgpa1.ui.components.SkeletonBlock
+import com.example.mgpa1.ui.components.PlaceholderBlock
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
 import com.example.mgpa1.ui.viewmodel.BrowserUiState
@@ -340,7 +340,7 @@ private fun BrowserLoadingScreen(modifier: Modifier = Modifier) {
         HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
 
         Spacer(Modifier.height(8.dp))
-        Modifier.SkeletonBlock(height = 180.dp)
+        Modifier.PlaceholderBlock(height = 180.dp)
 
         Spacer(Modifier.height(24.dp))
 
@@ -352,7 +352,7 @@ private fun BrowserLoadingScreen(modifier: Modifier = Modifier) {
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(3) {
-                Modifier.SkeletonBlock(height = 180.dp, width = 150.dp)
+                Modifier.PlaceholderBlock(height = 180.dp, width = 150.dp)
             }
         }
 
@@ -366,7 +366,7 @@ private fun BrowserLoadingScreen(modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(8.dp))
         repeat(3) {
-            Modifier.SkeletonBlock(height = 60.dp)
+            Modifier.PlaceholderBlock(height = 60.dp)
             Spacer(Modifier.height(8.dp))
         }
     }

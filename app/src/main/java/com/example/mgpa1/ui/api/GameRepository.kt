@@ -10,7 +10,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 class HttpStatusException(val statusCode: Int) :
-    IOException("HTTP $statusCode") // throw whatever code based on error (e.g. 404 not found)
+    IOException("HTTP $statusCode") // throw non 2xx aka errors
 
 
 class GameRepository {

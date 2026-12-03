@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun Modifier.SkeletonBlock(
+fun Modifier.PlaceholderBlock(
     height: Dp,
     width: Dp? = null
 ) {

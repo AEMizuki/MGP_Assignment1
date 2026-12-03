@@ -44,9 +44,9 @@ fun GameDetailPage(
     onAddToLibrary: () -> Unit,
     onRemoveFromLibrary: () -> Unit,
     onAddToWishlist: () -> Unit,
-    isInCollection: Boolean = false,
     confirmB4Remove: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isInCollection: Boolean = false
 ) {
     var showRemovePopUp by rememberSaveable { mutableStateOf(false) }
 

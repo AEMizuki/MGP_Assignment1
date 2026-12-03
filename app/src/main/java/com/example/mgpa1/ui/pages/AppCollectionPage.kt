@@ -13,7 +13,7 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.mgpa1.ui.components.ErrorScreen
-import com.example.mgpa1.ui.components.SkeletonBlock
+import com.example.mgpa1.ui.components.PlaceholderBlock
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
 import com.example.mgpa1.ui.viewmodel.BrowserUiState
@@ -167,7 +167,7 @@ private fun CollectionLoadingScreen(modifier: Modifier = Modifier) {
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(3) {
-                Modifier.SkeletonBlock(height = 180.dp, width = 150.dp)
+                Modifier.PlaceholderBlock(height = 180.dp, width = 150.dp)
             }
         }
     }

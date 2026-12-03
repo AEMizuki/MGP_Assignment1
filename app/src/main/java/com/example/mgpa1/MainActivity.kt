@@ -26,7 +26,7 @@ import com.example.mgpa1.ui.theme.MGPA1Theme
 import com.example.mgpa1.ui.pages.AppBrowserPage // Page 1
 import com.example.mgpa1.ui.pages.AppCollectionPage // Page 2
 import com.example.mgpa1.ui.pages.AccountPage // Page 3
-import com.example.mgpa1.ui.pages.WishlistPage // Page 4
+import com.example.mgpa1.ui.pages.WishlistPage /* fix page counts later once everything done */
 import androidx.activity.compose.BackHandler
 import com.example.mgpa1.ui.viewmodel.AccountViewModel
 import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
