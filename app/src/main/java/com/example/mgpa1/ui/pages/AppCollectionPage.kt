@@ -14,12 +14,14 @@ import androidx.compose.ui.text.font.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.example.mgpa1.model.CollectionGames
-import com.example.mgpa1.model.Game
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mgpa1.ui.datamodel.CollectionGames
+import com.example.mgpa1.ui.datamodel.Game
+import com.example.mgpa1.ui.viewmodel.CollectionViewModel
 
 @Composable
-fun AppCollectionPage(modifier: Modifier = Modifier) {
-    var selectedGameId by rememberSaveable { mutableStateOf<String?>(null) }
+fun AppCollectionPage(collectionViewModel: CollectionViewModel, modifier: Modifier = Modifier) {
+    var selectedGameId by rememberSaveable { mutableStateOf<Int?>(null) }
     val selectedGame = CollectionGames.byId(selectedGameId)
 
     BackHandler(enabled = selectedGame != null) {
@@ -200,5 +202,5 @@ private fun ProgressStat(value: Int, label: String, modifier: Modifier = Modifie
 @Preview(showBackground = true)
 @Composable
 private fun Page2Preview() {
-    MaterialTheme { AppCollectionPage() }
+    MaterialTheme { AppCollectionPage(collectionViewModel = viewModel()) }
 }

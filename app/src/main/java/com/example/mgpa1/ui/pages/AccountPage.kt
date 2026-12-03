@@ -15,14 +15,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.*
 import androidx.compose.runtime.saveable.*
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.text.input.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mgpa1.ui.viewmodel.AccountPageTab
 import com.example.mgpa1.ui.viewmodel.AccountViewModel
+import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
+import com.example.mgpa1.ui.viewmodel.ThemeMode
 
 @Composable
-fun AccountPage(viewModel: AccountViewModel, modifier: Modifier = Modifier) {
+fun AccountPage(viewModel: AccountViewModel, settingsViewModel: AppSettingsViewModel, modifier: Modifier = Modifier) {
     val username = viewModel.username
+    val password = viewModel.password
     val selectedTab = viewModel.selectedTab
+    val themeMode = settingsViewModel.themeMode
+    val confirmB4Remove = settingsViewModel.confirmB4Remove
 
     BackHandler(enabled = selectedTab != AccountPageTab.PROFILE) {
         viewModel.selectTab(AccountPageTab.PROFILE)
@@ -62,8 +68,13 @@ fun AccountPage(viewModel: AccountViewModel, modifier: Modifier = Modifier) {
 
         when (selectedTab) {
             AccountPageTab.PROFILE -> ProfileSection(username = username,
-                                                     onUsernameSave = { viewModel.updateUsername(it) })
-            AccountPageTab.PREFERENCES -> PreferencesSection()
+                                                     password = password,
+                                                     onUsernameSave = { viewModel.updateUsername(it) },
+                                                     onPasswordSave = { viewModel.updatePassword(it)} )
+            AccountPageTab.PREFERENCES -> PreferencesSection(themeMode = themeMode,
+                                                             confirmB4Remove = confirmB4Remove,
+                                                             onThemeModeChanged = { settingsViewModel.changeThemeMode(it) },
+                                                             onRemoveConfirmChanged = { settingsViewModel.changeConfirmB4Remove(it) })
             AccountPageTab.APPLICATION -> ApplicationSection()
         }
     }
@@ -111,8 +122,12 @@ fun NavigationSection(username: String, selectedTab: AccountPageTab, onTabSelect
 }
 
 @Composable
-fun ProfileSection(username: String, onUsernameSave: (String) -> Unit) {
+fun ProfileSection(username: String, password: String, onUsernameSave: (String) -> Unit, onPasswordSave: (String) -> Unit) {
+    // Key is used as a precaution to control the remembered variable
+    // It will reset when the input data gets changed
     var editedUsername by rememberSaveable(username) { mutableStateOf(username) }
+    var editedPassword by rememberSaveable(password) { mutableStateOf(password) }
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
     Column {
         Text(
@@ -147,19 +162,100 @@ fun ProfileSection(username: String, onUsernameSave: (String) -> Unit) {
                 onClick = { onUsernameSave(editedUsername) },
                 enabled = editedUsername.isNotBlank()
             ) {
-                Text(text = "Save Changes")
+                Text(text = "Save")
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        TextField(modifier = Modifier.fillMaxWidth(),
+                  value = editedPassword,
+                  onValueChange = { editedPassword = it },
+                  label = { Text("Password") },
+                  singleLine = true,
+                  visualTransformation = if(passwordVisible) {
+                      VisualTransformation.None
+                  } else {
+                      PasswordVisualTransformation()
+                  }
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Row {
+            Spacer(Modifier.weight(1f))
+
+            Switch(checked = passwordVisible,
+                   onCheckedChange = { passwordVisible = !passwordVisible }
+            )
+
+            Spacer(Modifier.width(8.dp))
+
+            Button(
+                onClick = { onPasswordSave(editedPassword) },
+                enabled = editedPassword.isNotBlank()
+            ) {
+                Text(text = "Save")
             }
         }
     }
 }
 
 @Composable
-fun PreferencesSection() {
+fun PreferencesSection(themeMode: ThemeMode, confirmB4Remove: Boolean, onThemeModeChanged: (ThemeMode) -> Unit, onRemoveConfirmChanged: (Boolean) -> Unit) {
     Text(text = "Theme",
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold
+         style = MaterialTheme.typography.titleMedium,
+         fontWeight = FontWeight.Bold
     )
     HorizontalDivider(modifier = Modifier.width(60.dp), thickness = 2.dp)
+
+    Spacer(Modifier.height(8.dp))
+
+    SecondaryTabRow(modifier = Modifier.clip(shape =  RoundedCornerShape(size = 12.dp)),
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    selectedTabIndex = themeMode.ordinal
+    ) {
+        ThemeMode.entries.forEach { mode ->
+            Tab(selected = themeMode == mode,
+                onClick = { onThemeModeChanged(mode) },
+                text = {
+                    Text(mode.label)
+                }
+            )
+        }
+    }
+
+    Spacer(Modifier.height(16.dp))
+
+    Text(text = "Other Settings",
+         style = MaterialTheme.typography.titleMedium,
+         fontWeight = FontWeight.Bold
+    )
+    HorizontalDivider(modifier = Modifier.width(120.dp), thickness = 2.dp)
+
+    Spacer(Modifier.height(8.dp))
+
+    Row (modifier = Modifier.fillMaxWidth(),
+         verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            Text(
+                text = "Confirm Before Removal",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = "Ask to confirm when removing items",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.ExtraLight
+            )
+        }
+
+        Spacer(Modifier.weight(1f))
+
+        Switch(checked = confirmB4Remove,
+            onCheckedChange = { onRemoveConfirmChanged(it) }
+        )
+    }
 }
 
 @Composable
@@ -182,5 +278,6 @@ fun ApplicationSection() {
 @Preview(showBackground = true)
 @Composable
 private fun Page3Preview() {
-    MaterialTheme { AccountPage(viewModel = viewModel()) }
+    MaterialTheme { AccountPage(viewModel = viewModel(),
+                                settingsViewModel = viewModel()) }
 }
