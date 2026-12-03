@@ -31,6 +31,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.animation.*
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
 
@@ -104,21 +106,29 @@ fun GameDetailPage(
 
         Spacer(Modifier.height(8.dp))
 
-        if (showRemovePopUp) {
-            Text(text = "Are you sure you want to remove this game?",
-                 color = MaterialTheme.colorScheme.error,
-                 fontWeight = FontWeight.Light)
+        AnimatedVisibility(visible = showRemovePopUp,
+                           enter = fadeIn() + expandVertically(),
+                           exit = fadeOut() + shrinkVertically()
+        ) {
+            Column {
+                Text(
+                    text = "Are you sure you want to remove this game?",
+                    color = Color.Red,
+                    fontWeight = FontWeight.Bold
+                )
 
-            Row {
-                TextButton(onClick = { onRemoveFromLibrary()
-                                       showRemovePopUp = false
-                                     }
-                ) {
-                    Text("Confirm")
-                }
+                Row {
+                    TextButton(onClick = {
+                        onRemoveFromLibrary()
+                        showRemovePopUp = false
+                    }
+                    ) {
+                        Text("Confirm")
+                    }
 
-                TextButton(onClick = { showRemovePopUp = false }) {
-                    Text("Cancel")
+                    TextButton(onClick = { showRemovePopUp = false }) {
+                        Text("Cancel")
+                    }
                 }
             }
         }
