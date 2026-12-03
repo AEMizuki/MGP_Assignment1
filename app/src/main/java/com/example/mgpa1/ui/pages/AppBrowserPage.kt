@@ -35,7 +35,7 @@ fun AppBrowserPage(collectionViewModel: CollectionViewModel, modifier: Modifier 
         GameDetailPage(
             game = selectedGame,
             onBack = { selectedGameId = null },
-            onAddToLibrary = { /* TODO: Connect to library viewmodel later */ },
+            onAddToLibrary = { collectionViewModel.addGame(selectedGame.id) },
             onAddToWishlist = { /* TODO: Connect to wishlist later when implemented */ },
             modifier = modifier
         )
