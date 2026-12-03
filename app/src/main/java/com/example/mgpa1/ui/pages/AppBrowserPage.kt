@@ -12,47 +12,75 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.font.*
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.ui.unit.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
+import com.example.mgpa1.ui.viewmodel.BrowserUiState
+import com.example.mgpa1.ui.viewmodel.BrowserViewModel
 import com.example.mgpa1.ui.viewmodel.CollectionViewModel
 import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
 
 @Composable
-fun AppBrowserPage(collectionViewModel: CollectionViewModel, settingsViewModel: AppSettingsViewModel, modifier: Modifier = Modifier) {
+fun AppBrowserPage(
+    collectionViewModel: CollectionViewModel,
+    settingsViewModel: AppSettingsViewModel,
+    browserViewModel: BrowserViewModel,
+    modifier: Modifier = Modifier
+) {
     var selectedGameId by rememberSaveable { mutableStateOf<Int?>(null) }
-    val selectedGame = SampleGames.byId(selectedGameId)
+    val state by browserViewModel.state.collectAsState()
+    val selectedGame = (state as? BrowserUiState.Ready)?.games?.byId(selectedGameId)
 
     BackHandler(enabled = selectedGame != null) {
         selectedGameId = null
     }
 
-    if (selectedGame != null) {
-        GameDetailPage(
-            game = selectedGame,
-            onBack = { selectedGameId = null },
-            onAddToLibrary = { collectionViewModel.addGame(selectedGame.id) },
-            onRemoveFromLibrary = { collectionViewModel.removeGame(selectedGame.id) },
-            onAddToWishlist = { /* TODO: Connect to wishlist later when implemented */ },
-            isInCollection = collectionViewModel.gameIDs.value.contains(selectedGameId),
-            confirmB4Remove = settingsViewModel.confirmB4Remove,
+    when (val currentState = state) {
+        BrowserUiState.Loading -> BrowserSkeletonScreen(modifier)
+
+        is BrowserUiState.Failed -> BrowserErrorScreen(
+            message = currentState.message,
+            onRetry = browserViewModel::load,
             modifier = modifier
         )
-    } else {
-        AppBrowserList(
-            onGameClick = { game -> selectedGameId = game.id },
-            modifier = modifier
-        )
+
+        is BrowserUiState.Ready -> {
+            val currentGame = currentState.games.byId(selectedGameId)
+
+            if (currentGame != null) {
+                GameDetailPage(
+                    game = currentGame,
+                    onBack = { selectedGameId = null },
+                    onAddToLibrary = { collectionViewModel.addGame(currentGame.id) },
+                    onRemoveFromLibrary = { collectionViewModel.removeGame(currentGame.id) },
+                    onAddToWishlist = { /* TODO: Connect to wishlist later when implemented */ },
+                    isInCollection = collectionViewModel.gameIDs.value.contains(currentGame.id),
+                    confirmB4Remove = settingsViewModel.confirmB4Remove,
+                    modifier = modifier
+                )
+            } else {
+                AppBrowserList(
+                    featured = currentState.games.featured,
+                    popular = currentState.games.popular,
+                    recent = currentState.games.recent,
+                    onGameClick = { game -> selectedGameId = game.id },
+                    modifier = modifier
+                )
+            }
+        }
     }
 }
 
 @Composable
 private fun AppBrowserList(
+    featured: List<Game>,
+    popular: List<Game>,
+    recent: List<Game>,
     onGameClick: (Game) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -81,22 +109,25 @@ private fun AppBrowserList(
         Spacer(Modifier.height(24.dp))
 
         // Featured Game Section
-        FeaturedGamesSection(onGameClick = onGameClick)
+        FeaturedGamesSection(games = featured,
+                             onGameClick = onGameClick)
 
         Spacer(Modifier.height(24.dp))
 
         // Popular Games Section
-        PopularGamesSection(onGameClick = onGameClick)
+        PopularGamesSection(games = popular,
+                            onGameClick = onGameClick)
 
         Spacer(Modifier.height(12.dp))
 
         // Recently Added Section
-        RecentlyAddedSection(onGameClick = onGameClick)
+        RecentlyAddedSection(games = recent,
+                             onGameClick = onGameClick)
     }
 }
 
 @Composable
-private fun FeaturedGamesSection(onGameClick: (Game) -> Unit) {
+private fun FeaturedGamesSection(games: List<Game>, onGameClick: (Game) -> Unit) {
     Column {
         Text(text = "Featured Games",
             style = MaterialTheme.typography.titleMedium,
@@ -106,7 +137,7 @@ private fun FeaturedGamesSection(onGameClick: (Game) -> Unit) {
 
         Spacer(Modifier.height(8.dp))
 
-        SampleGames.featured.forEach { game ->
+        games.forEach { game ->
             FeaturedGameDisplay(game = game,
                 onClick = { onGameClick(game) }
             )
@@ -115,7 +146,7 @@ private fun FeaturedGamesSection(onGameClick: (Game) -> Unit) {
 }
 
 @Composable
-private fun PopularGamesSection(onGameClick: (Game) -> Unit) {
+private fun PopularGamesSection(games: List<Game>, onGameClick: (Game) -> Unit) {
     Column {
         Text(text = "Popular Games",
             style = MaterialTheme.typography.titleMedium,
@@ -124,7 +155,7 @@ private fun PopularGamesSection(onGameClick: (Game) -> Unit) {
         HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(SampleGames.popular) { game ->
+            items(games) { game ->
                 GameDisplay(game = game,
                     onClick = { onGameClick(game) }
                 )
@@ -134,7 +165,7 @@ private fun PopularGamesSection(onGameClick: (Game) -> Unit) {
 }
 
 @Composable
-fun RecentlyAddedSection(onGameClick: (Game) -> Unit) {
+fun RecentlyAddedSection(games: List<Game>, onGameClick: (Game) -> Unit) {
     Column {
         Text(text = "Recently Added",
             style = MaterialTheme.typography.titleMedium,
@@ -144,7 +175,7 @@ fun RecentlyAddedSection(onGameClick: (Game) -> Unit) {
 
         Spacer(Modifier.height(8.dp))
 
-        SampleGames.recent.forEach { game ->
+        games.forEach { game ->
             RecentGamesDisplay(game = game,
                 onClick = { onGameClick(game) }
             )
@@ -266,9 +297,105 @@ fun RecentGamesDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Mod
     }
 }
 
+@Composable
+private fun BrowserSkeletonScreen(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(vertical = 25.dp)
+    ) {
+        SkeletonBlock(width = 220.dp, height = 28.dp)
+        Spacer(Modifier.height(12.dp))
+        SkeletonBlock(width = 280.dp, height = 14.dp)
+        Spacer(Modifier.height(5.dp))
+        HorizontalDivider(thickness = 4.dp)
+
+        Spacer(Modifier.height(24.dp))
+        SkeletonBlock(width = 128.dp, height = 20.dp)
+        Spacer(Modifier.height(8.dp))
+        SkeletonBlock(height = 180.dp)
+
+        Spacer(Modifier.height(24.dp))
+        SkeletonBlock(width = 128.dp, height = 20.dp)
+        Spacer(Modifier.height(8.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(3) {
+                SkeletonBlock(width = 150.dp, height = 180.dp)
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+        SkeletonBlock(width = 100.dp, height = 20.dp)
+        Spacer(Modifier.height(8.dp))
+        repeat(3) {
+            SkeletonBlock(height = 60.dp)
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun SkeletonBlock(
+    height: Dp,
+    width: Dp? = null,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
+            .height(height)
+            .clip(RoundedCornerShape(size = 8.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+    )
+}
+
+@Composable
+private fun BrowserErrorScreen(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "Couldn't load games",
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Text(
+            text = message,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        Button(onClick = onRetry) {
+            Text("Retry")
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun Page1Preview() {
-    MaterialTheme { AppBrowserPage(collectionViewModel = viewModel(),
-                                   settingsViewModel = viewModel()) }
+    MaterialTheme {
+        AppBrowserList(
+            featured = SampleGames.featured,
+            popular = SampleGames.popular,
+            recent = SampleGames.recent,
+            onGameClick = {}
+        )
+    }
 }
