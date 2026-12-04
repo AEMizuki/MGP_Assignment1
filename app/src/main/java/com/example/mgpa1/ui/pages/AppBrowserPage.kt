@@ -323,7 +323,7 @@ fun RecentGamesDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Mod
             AsyncImage(
                 model = game.iconUrl,
                 contentDescription = "${game.title} icon",
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().clip(shape = RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )
         }
