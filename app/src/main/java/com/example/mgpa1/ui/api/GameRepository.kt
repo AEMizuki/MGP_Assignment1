@@ -71,6 +71,7 @@ class GameRepository {
         rating = optDouble("rating", 0.0),
         price = optString("price"),
         description = optString("description"),
+        iconUrl = optString("iconUrl"),
         imageUrls = optJSONArray("imageUrls").toStringList()
     )
 

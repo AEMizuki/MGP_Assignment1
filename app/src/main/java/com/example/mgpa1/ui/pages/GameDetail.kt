@@ -24,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -36,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.*
 import com.example.mgpa1.ui.datamodel.Game
 import com.example.mgpa1.ui.datamodel.SampleGames
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 
 @Composable
 fun GameDetailPage(
@@ -185,32 +186,32 @@ fun GameDetailPage(
 
         Spacer(Modifier.height(24.dp))
 
-        Text(text = "Screenshots",
-             style = MaterialTheme.typography.titleMedium,
-             fontWeight = FontWeight.Bold
-        )
-        HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
+        if (game.imageUrls.isNotEmpty()) { // load screenshot row if there are screenshots to display
+            Text(
+                text = "Screenshots",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
 
-        Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(8.dp))
 
-        val images = game.imageUrls.ifEmpty {
-            List(3) { index -> "placeholder_$index" }
-        }
-
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) { //game screenshots
-            items(images) {
-                Box(modifier = Modifier.width(220.dp)
-                                       .height(124.dp)
-                                       .clip(RoundedCornerShape(12.dp))
-                                       .background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = "Game Image",
-                         style = MaterialTheme.typography.bodySmall,
-                         color = MaterialTheme.colorScheme.onSurfaceVariant
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(game.imageUrls) { url -> // for every image url in the list
+                    AsyncImage(
+                        model = url,
+                        contentDescription = "${game.title} screenshot",
+                        modifier = Modifier
+                            .width(220.dp)
+                            .height(124.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        contentScale = ContentScale.Crop
                     )
                 }
             }
+
+            Spacer(Modifier.height(24.dp))
         }
 
         Spacer(Modifier.height(24.dp))

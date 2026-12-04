@@ -26,6 +26,10 @@ import com.example.mgpa1.ui.viewmodel.BrowserViewModel
 import com.example.mgpa1.ui.viewmodel.CollectionViewModel
 import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
 import com.example.mgpa1.ui.viewmodel.WishlistViewModel
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun AppBrowserPage(
@@ -218,6 +222,23 @@ fun FeaturedGameDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Mo
                                        shape = RoundedCornerShape(size = 12.dp))
                            .clickable(onClick = onClick)
     ) {
+
+        AsyncImage( // load banner
+            model = game.imageUrls.firstOrNull(),   // first screenshot
+            contentDescription = "${game.title} featured image",
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        Box( // dark gradient so white text is more visible
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))
+                    )
+                )
+        )
+
         Column(modifier = Modifier.align(Alignment.BottomStart)
             .padding(8.dp)
         ) {
@@ -255,7 +276,12 @@ fun GameDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Modifier) 
                                            shape = RoundedCornerShape(size = 12.dp)),
             contentAlignment = Alignment.Center
         ) {
-            // Game Icon to be inserted in here
+            AsyncImage( // game icon image load
+                model = game.iconUrl,
+                contentDescription = "${game.title} icon",
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),
+                contentScale = ContentScale.Crop
+            )
         }
 
         Spacer(Modifier.height(8.dp))
@@ -294,7 +320,12 @@ fun RecentGamesDisplay(game: Game, onClick: () -> Unit, modifier: Modifier = Mod
                                .background(color = MaterialTheme.colorScheme.onSurfaceVariant,
                                            shape = RoundedCornerShape(size = 8.dp))
         ) {
-            // Game Icon to be inserted here
+            AsyncImage(
+                model = game.iconUrl,
+                contentDescription = "${game.title} icon",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
         }
 
         Spacer(Modifier.width(12.dp))

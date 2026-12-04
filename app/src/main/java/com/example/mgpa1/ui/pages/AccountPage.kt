@@ -90,10 +90,6 @@ fun NavigationSection(username: String, selectedTab: AccountPageTab, onTabSelect
             Row (modifier = Modifier.padding(horizontal = 12.dp),
                  verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(Modifier.size(36.dp)
-                            .clip(CircleShape)
-                            .background(color = MaterialTheme.colorScheme.surfaceVariant))
-
                 Spacer(Modifier.width(8.dp))
 
                 Text(text = username,

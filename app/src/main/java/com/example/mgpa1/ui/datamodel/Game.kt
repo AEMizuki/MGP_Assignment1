@@ -7,6 +7,7 @@ data class Game(
     val rating: Double,
     val price: String,
     val description: String,
+    val iconUrl: String = "",
     val imageUrls: List<String> = emptyList()
 )
 

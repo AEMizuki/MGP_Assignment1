@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 enum class AccountPageTab(val label: String) {
     PROFILE("Profile"),
     PREFERENCES("Preferences"),
-    APPLICATION("Application")
+    APPLICATION("About")
 }
 
 class AccountViewModel : ViewModel() {
