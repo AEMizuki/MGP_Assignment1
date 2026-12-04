@@ -25,8 +25,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.mgpa1.ui.theme.MGPA1Theme
 import com.example.mgpa1.ui.pages.AppBrowserPage // Page 1
 import com.example.mgpa1.ui.pages.AppCollectionPage // Page 2
-import com.example.mgpa1.ui.pages.AccountPage // Page 3
-import com.example.mgpa1.ui.pages.WishlistPage /* fix page counts later once everything done */
+import com.example.mgpa1.ui.pages.AccountPage // Page 4
+import com.example.mgpa1.ui.pages.WishlistPage // Page 3
 import androidx.activity.compose.BackHandler
 import com.example.mgpa1.ui.viewmodel.AccountViewModel
 import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
@@ -45,7 +45,7 @@ import com.example.mgpa1.ui.viewmodel.WishlistViewModel
 enum class Tab(val label: String, @DrawableRes val icon: Int) {
     PAGE1("Discover", R.drawable.ic_home),
     PAGE2("Collection", R.drawable.ic_email),
-    PAGE3("???", R.drawable.ic_list),
+    PAGE3("Wishlist", R.drawable.ic_list),
     PAGE4("Account", R.drawable.ic_star)
 }
 
