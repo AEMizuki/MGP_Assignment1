@@ -35,6 +35,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.mgpa1.ui.viewmodel.BrowserViewModel
 import com.example.mgpa1.ui.viewmodel.CollectionViewModel
+import com.example.mgpa1.ui.viewmodel.WishlistViewModel
 
 
 /*
@@ -75,6 +76,7 @@ fun AppScaffold(settingsViewModel: AppSettingsViewModel) {
     var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
     val accountViewModel: AccountViewModel = viewModel()
     val collectionViewModel: CollectionViewModel = viewModel()
+    val wishlistViewModel: WishlistViewModel = viewModel()
     val browserViewModel: BrowserViewModel = viewModel()
 
     BackHandler(enabled = selectedTab != Tab.PAGE1) {
@@ -109,12 +111,17 @@ fun AppScaffold(settingsViewModel: AppSettingsViewModel) {
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (selectedTab) {
                 Tab.PAGE1 -> AppBrowserPage(collectionViewModel = collectionViewModel,
+                                            wishlistViewModel = wishlistViewModel,
                                             settingsViewModel = settingsViewModel,
                                             browserViewModel = browserViewModel)
                 Tab.PAGE2 -> AppCollectionPage(browserViewModel = browserViewModel,
                                                collectionViewModel = collectionViewModel,
+                                               wishlistViewModel = wishlistViewModel,
                                                settingsViewModel = settingsViewModel)
-                Tab.PAGE3 -> WishlistPage()
+                Tab.PAGE3 -> WishlistPage(browserViewModel = browserViewModel,
+                                          collectionViewModel = collectionViewModel,
+                                          wishlistViewModel = wishlistViewModel,
+                                          settingsViewModel = settingsViewModel)
                 Tab.PAGE4 -> AccountPage(viewModel = accountViewModel,
                                          settingsViewModel = settingsViewModel)
             }

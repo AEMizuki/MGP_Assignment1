@@ -44,40 +44,38 @@ fun GameDetailPage(
     onAddToLibrary: () -> Unit,
     onRemoveFromLibrary: () -> Unit,
     onAddToWishlist: () -> Unit,
+    onRemoveFromWishlist: () -> Unit,
     confirmB4Remove: Boolean,
     modifier: Modifier = Modifier,
-    isInCollection: Boolean = false
+    isInCollection: Boolean = false,
+    isInWishlist: Boolean = false
 ) {
     var showRemovePopUp by rememberSaveable { mutableStateOf(false) }
+    var showUnWishPopUp by rememberSaveable { mutableStateOf(false) }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(vertical = 25.dp)
+    Column(modifier = modifier.fillMaxSize()
+                              .verticalScroll(rememberScrollState())
+                              .padding(horizontal = 20.dp)
+                              .padding(vertical = 25.dp)
     ) {
-        TextButton(
-            onClick = onBack,
-            contentPadding = PaddingValues(0.dp)
+        TextButton(onClick = onBack,
+                   contentPadding = PaddingValues(0.dp)
         ) {
             Text("Back")
         }
 
         Spacer(Modifier.height(8.dp))
 
-        Text(
-            text = game.title,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.titleLarge
+        Text(text = game.title,
+             fontWeight = FontWeight.Bold,
+             style = MaterialTheme.typography.titleLarge
         )
 
         Spacer(Modifier.height(12.dp))
 
-        Text(
-            text = "${game.genre}  |  ★  ${game.rating}",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall
+        Text(text = "${game.genre}  |  ★  ${game.rating}",
+             color = MaterialTheme.colorScheme.onSurfaceVariant,
+             style = MaterialTheme.typography.bodySmall
         )
 
         Spacer(Modifier.height(5.dp))
@@ -136,19 +134,60 @@ fun GameDetailPage(
 
         Spacer(Modifier.height(12.dp))
 
-        OutlinedButton( // wishlist button might remove later
-            onClick = onAddToWishlist,
-            modifier = Modifier.fillMaxWidth()
+        OutlinedButton(onClick = { if (isInWishlist) { // add to wishlist
+                                       if (confirmB4Remove) {
+                                           showUnWishPopUp = true
+                                       } else {
+                                           onRemoveFromWishlist()
+                                       }
+                                   } else {
+                                       onAddToWishlist()
+                                   }
+                       },
+                       modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Add to Wishlist")
+            Text(text = if (isInWishlist) {
+                    "Remove From Wishlist"
+                } else {
+                    "Add to Wishlist"
+                }
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        AnimatedVisibility(visible = showUnWishPopUp,
+                           enter = fadeIn() + expandVertically(),
+                           exit = fadeOut() + shrinkVertically()
+        ) {
+            Column {
+                Text(
+                    text = "Remove this game from your wishlist?",
+                    color = Color.Red,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Row {
+                    TextButton(onClick = {
+                        onRemoveFromWishlist()
+                        showUnWishPopUp = false
+                    }
+                    ) {
+                        Text("Confirm")
+                    }
+
+                    TextButton(onClick = { showUnWishPopUp = false }) {
+                        Text("Cancel")
+                    }
+                }
+            }
         }
 
         Spacer(Modifier.height(24.dp))
 
-        Text(
-            text = "Screenshots",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
+        Text(text = "Screenshots",
+             style = MaterialTheme.typography.titleMedium,
+             fontWeight = FontWeight.Bold
         )
         HorizontalDivider(modifier = Modifier.width(128.dp), thickness = 2.dp)
 
@@ -160,18 +199,15 @@ fun GameDetailPage(
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) { //game screenshots
             items(images) {
-                Box(
-                    modifier = Modifier
-                        .width(220.dp)
-                        .height(124.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                Box(modifier = Modifier.width(220.dp)
+                                       .height(124.dp)
+                                       .clip(RoundedCornerShape(12.dp))
+                                       .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "Game Image",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Text(text = "Game Image",
+                         style = MaterialTheme.typography.bodySmall,
+                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -179,18 +215,16 @@ fun GameDetailPage(
 
         Spacer(Modifier.height(24.dp))
 
-        Text(
-            text = "About Game",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+        Text(text = "About Game",
+             style = MaterialTheme.typography.titleLarge,
+             fontWeight = FontWeight.Bold
         )
 
         Spacer(Modifier.height(8.dp))
 
-        Text(
-            text = game.description,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+        Text(text = game.description,
+             style = MaterialTheme.typography.bodyMedium,
+             color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -205,6 +239,7 @@ private fun GameDetailPagePreview() {
             onAddToLibrary = {},
             onRemoveFromLibrary = {},
             onAddToWishlist = {},
+            onRemoveFromWishlist = {},
             confirmB4Remove = false
         )
     }

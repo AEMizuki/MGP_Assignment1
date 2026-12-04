@@ -20,17 +20,20 @@ import com.example.mgpa1.ui.viewmodel.BrowserUiState
 import com.example.mgpa1.ui.viewmodel.BrowserViewModel
 import com.example.mgpa1.ui.viewmodel.CollectionViewModel
 import com.example.mgpa1.ui.viewmodel.AppSettingsViewModel
+import com.example.mgpa1.ui.viewmodel.WishlistViewModel
 
 @Composable
 fun AppCollectionPage(
     browserViewModel: BrowserViewModel,
     collectionViewModel: CollectionViewModel,
+    wishlistViewModel: WishlistViewModel,
     settingsViewModel: AppSettingsViewModel,
     modifier: Modifier = Modifier
 ) {
     var selectedGameId by rememberSaveable { mutableStateOf<Int?>(null) }
     val browserState by browserViewModel.state.collectAsState()
     val collectedGameIds by collectionViewModel.gameIDs.collectAsState()
+    val wishlistedGameIds by wishlistViewModel.gameIDs.collectAsState()
     val confirmB4Remove by settingsViewModel.confirmB4Remove.collectAsState()
     val allGames = (browserState as? BrowserUiState.Ready)?.games?.all.orEmpty()
     val collectedGames = collectedGameIds.mapNotNull { id ->
@@ -59,8 +62,10 @@ fun AppCollectionPage(
                     onBack = { selectedGameId = null },
                     onAddToLibrary = { collectionViewModel.addGame(selectedGame.id) },
                     onRemoveFromLibrary = { collectionViewModel.removeGame(selectedGame.id) },
-                    onAddToWishlist = { /* TODO: Connect to wishlist later when implemented */ },
+                    onAddToWishlist = { wishlistViewModel.addGame(selectedGame.id) },
+                    onRemoveFromWishlist = { wishlistViewModel.removeGame(selectedGame.id) },
                     isInCollection = collectedGameIds.contains(selectedGame.id),
+                    isInWishlist = wishlistedGameIds.contains(selectedGame.id),
                     confirmB4Remove = confirmB4Remove,
                     modifier = modifier
                 )
@@ -102,16 +107,16 @@ private fun AppCollectionList(
 private fun CollectionHeader() {
     // App Collection Page Title Header
     Text("My Collection",
-        fontWeight = FontWeight.Bold,
-        style = MaterialTheme.typography.titleLarge
+         fontWeight = FontWeight.Bold,
+         style = MaterialTheme.typography.titleLarge
     )
 
     Spacer(Modifier.height(12.dp))
 
     // App Collection Page Title subtext
     Text("Keep track of the games you love!",
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodySmall
+         color = MaterialTheme.colorScheme.onSurfaceVariant,
+         style = MaterialTheme.typography.bodySmall
     )
     Spacer(Modifier.height(5.dp))
     HorizontalDivider(thickness = 4.dp)
@@ -121,7 +126,7 @@ private fun CollectionHeader() {
 private fun OwnedGamesSection(onGameClick: (Game) -> Unit, collectedGames: List<Game>) {
     Column {
         Text("Owned Games",
-            style = MaterialTheme.typography.titleMedium
+             style = MaterialTheme.typography.titleMedium
         )
         HorizontalDivider(modifier = Modifier.width(108.dp), thickness = 2.dp)
 
@@ -137,7 +142,7 @@ private fun OwnedGamesSection(onGameClick: (Game) -> Unit, collectedGames: List<
             LazyRow (horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(collectedGames) { game ->
                     GameDisplay(game = game,
-                        onClick = { onGameClick(game) }
+                                onClick = { onGameClick(game) }
                     )
                 }
             }
@@ -147,19 +152,17 @@ private fun OwnedGamesSection(onGameClick: (Game) -> Unit, collectedGames: List<
 
 @Composable // loading screen
 private fun CollectionLoadingScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(vertical = 25.dp)
+    Column(modifier = modifier.fillMaxSize()
+                              .verticalScroll(rememberScrollState())
+                              .padding(horizontal = 20.dp)
+                              .padding(vertical = 25.dp)
     ) {
         CollectionHeader()
 
         Spacer(Modifier.height(24.dp))
 
         Text("Owned Games",
-            style = MaterialTheme.typography.titleMedium
+             style = MaterialTheme.typography.titleMedium
         )
         HorizontalDivider(modifier = Modifier.width(108.dp), thickness = 2.dp)
 
